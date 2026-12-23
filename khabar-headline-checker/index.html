@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Khabar Headline Checker</title>
+<meta name="description" content="Check a Khabar Desk PK headline and caption for length, sensational words, hashtags and sources before posting.">
+<style>
+:root{--bg:#0b0b0f;--surface:#17171d;--surface2:#1f1f27;--text:#f5f5f7;--muted:#a1a1aa;--border:#2c2c35;--accent:#0a84ff;--accent2:#64d2ff;--warn:#ffd60a;--bad:#ff6961;--ok:#64d2ff;--radius:18px}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+.wrap{max-width:880px;margin:0 auto;padding:28px 18px 56px}
+h1{font-size:clamp(28px,6vw,42px);letter-spacing:-.02em;margin:8px 0 6px;line-height:1.1}
+.sub{color:var(--muted);margin:0 0 22px;max-width:660px}
+.eyebrow{color:var(--accent2);font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin:16px 0}
+.card h2{font-size:20px;margin:0 0 6px;letter-spacing:-.01em}.hint{color:var(--muted);font-size:14px;margin:0 0 16px}
+label{display:block;font-size:13px;color:var(--muted);margin:0 0 6px;font-weight:600}
+input,textarea{width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:12px;padding:12px 13px;font:inherit;font-size:16px;outline:none}
+input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(10,132,255,.25)}
+textarea{min-height:150px;resize:vertical}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:16px}
+.stat{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:14px}
+.stat .v{font-size:26px;font-weight:800;letter-spacing:-.02em}.stat .k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.bar{height:8px;background:var(--surface2);border:1px solid var(--border);border-radius:999px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .2s}
+.bar i.over{background:var(--bad)}
+ul.check{list-style:none;margin:0;padding:0}
+ul.check li{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid var(--border);align-items:flex-start}
+ul.check li:last-child{border-bottom:0}
+.badge{flex:0 0 auto;font-size:11px;font-weight:800;letter-spacing:.05em;padding:3px 9px;border-radius:999px;margin-top:2px}
+.pass{background:rgba(100,210,255,.16);color:var(--ok);border:1px solid rgba(100,210,255,.4)}
+.warnb{background:rgba(255,214,10,.14);color:var(--warn);border:1px solid rgba(255,214,10,.4)}
+.failb{background:rgba(255,105,97,.14);color:var(--bad);border:1px solid rgba(255,105,97,.45)}
+.flag{background:#241a1a;border:1px solid #4a2b2b;border-radius:12px;padding:12px 14px;margin:10px 0}
+.flag b{color:var(--bad)}
+.note{font-size:13px;color:var(--muted)}
+.btn{display:inline-block;border:0;border-radius:999px;padding:12px 20px;font:inherit;font-weight:700;cursor:pointer;background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.btn:active{transform:scale(.98)}
+.verdict{font-size:22px;font-weight:800;letter-spacing:-.01em}
+footer{color:var(--muted);font-size:13px;text-align:center;margin-top:28px}
+@media(max-width:560px){.card{padding:16px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<p class="eyebrow">Khabar Desk PK</p>
+<h1>Headline Checker</h1>
+<p class="sub">A quick pre-post check for length, sensational or graphic words, caption length, hashtags and sources. This is only a tool — it does not verify facts. Always verify with 2 independent sources and follow Facebook and Instagram policy before posting.</p>
+
+<section class="card">
+<h2>Headline</h2>
+<p class="hint">Target: 8 words or fewer, calm and factual, no ALL-CAPS shouting.</p>
+<label for="headline">Headline text</label>
+<input id="headline" type="text" placeholder="e.g. Pakistan announces new helpline for citizens" autocomplete="off">
+<div class="stats">
+<div class="stat"><div class="v" id="wordCount">0</div><div class="k">Words (target ≤ 8)</div></div>
+<div class="stat"><div class="v" id="charCount">0</div><div class="k">Characters</div></div>
+<div class="stat"><div class="v" id="capsRatio">0%</div><div class="k">ALL-CAPS ratio</div></div>
+<div class="stat"><div class="v" id="flagCount">0</div><div class="k">Flagged phrases</div></div>
+</div>
+<div id="flags" aria-live="polite"></div>
+</section>
+
+<section class="card">
+<h2>Caption / description</h2>
+<p class="hint">Limit used here: 1024 characters. Target 5–8 hashtags. Paste source URLs in the caption or the sources box below — target at least 2 sources.</p>
+<label for="caption">Caption / description</label>
+<textarea id="caption" placeholder="Write the caption here. Add hashtags like #Pakistan #News and source links."></textarea>
+<div class="bar"><i id="capBar"></i></div>
+<p class="note" id="capCount" aria-live="polite">0 / 1024 characters</p>
+<div class="stats">
+<div class="stat"><div class="v" id="hashCount">0</div><div class="k">Hashtags (target 5–8)</div></div>
+<div class="stat"><div class="v" id="sourceCount">0</div><div class="k">Source URLs (target 2)</div></div>
+</div>
+<label for="sources" style="margin-top:16px">Source URLs (optional, one per line)</label>
+<textarea id="sources" style="min-height:76px" placeholder="https://example.com/source-1&#10;https://example.com/source-2"></textarea>
+<p class="note">URLs found in the headline, caption and sources box are counted together. Counting a link is not verification — open each source and confirm the facts yourself.</p>
+</section>
+
+<section class="card">
+<h2>Checklist</h2>
+<p class="verdict" id="verdict" aria-live="polite">Add a headline to start.</p>
+<ul class="check" id="checklist"></ul>
+<div style="margin-top:16px"><button class="btn" id="copyBtn" type="button">Copy checklist report</button>
+<span class="note" id="copyStatus" aria-live="polite" style="margin-left:10px"></span></div>
+</section>
+
+<footer>Khabar Headline Checker — a free helper tool only. It does not check facts, licences or platform approval. Verify 2 sources and follow Facebook / Instagram policy on every post.</footer>
+</main>
+
+<script>
+"use strict";
+function $(id){return document.getElementById(id);}
+
+// phrase -> calmer alternative. Longer phrases first so they match before single words.
+var FLAGGED=[
+ ["you won't believe","state the fact plainly"],
+ ["you wont believe","state the fact plainly"],
+ ["dead bodies","people who died / casualties (only if confirmed)"],
+ ["bloodbath","attack / incident (confirmed facts only)"],
+ ["massacre","attack (confirmed facts only)"],
+ ["slaughter","killing reported / attack"],
+ ["blood","remove graphic detail; describe the incident calmly"],
+ ["bloody","remove graphic detail"],
+ ["gore","remove graphic detail"],
+ ["killed","died / lost their lives (only if confirmed)"],
+ ["killings","deaths reported"],
+ ["murdered","died; police investigating (if confirmed)"],
+ ["shocking","surprising — or better, state the fact"],
+ ["sensational","state the fact plainly"],
+ ["horrific","serious / severe"],
+ ["terrifying","serious"],
+ ["nightmare","difficult situation"],
+ ["guaranteed","expected / announced (never promise outcomes)"],
+ ["100%","remove absolute claims unless officially confirmed"],
+ ["confirmed dead","deaths reported by (named source)"],
+ ["breaking!!!","Breaking: (once, calmly)"],
+ ["must watch","watch the update"],
+ ["viral sensation","widely shared video"],
+ ["exposed","reported / revealed by (named source)"],
+ ["secret","undisclosed / not yet announced"],
+ ["miracle","unexpected recovery / result"]
+];
+
+function escapeRegExp(s){return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");}
+
+function findFlags(text){
+ var lower=" "+text.toLowerCase()+" ";
+ var found=[];
+ FLAGGED.forEach(function(pair){
+  var phrase=pair[0];
+  var re=new RegExp("(^|[^a-z0-9])"+escapeRegExp(phrase)+"([^a-z0-9]|$)","i");
+  if(re.test(lower))found.push({phrase:phrase,alt:pair[1]});
+ });
+ return found;
+}
+
+function countUrls(text){
+ var m=text.match(/https?:\/\/[^\s<>"')]+|www\.[^\s<>"')]+/gi);
+ return m?m.length:0;
+}
+
+var lastReport="";
+
+function update(){
+ var headline=$("headline").value.trim();
+ var caption=$("caption").value;
+ var sources=$("sources").value;
+
+ var words=headline?headline.split(/\s+/).filter(Boolean):[];
+ var chars=headline.length;
+ var letters=headline.replace(/[^A-Za-z]/g,"");
+ var caps=headline.replace(/[^A-Z]/g,"");
+ var capsRatio=letters.length?Math.round(caps.length/letters.length*100):0;
+ var flags=findFlags(headline+" "+caption);
+ var headlineFlags=findFlags(headline);
+
+ $("wordCount").textContent=words.length;
+ $("charCount").textContent=chars;
+ $("capsRatio").textContent=capsRatio+"%";
+ $("flagCount").textContent=flags.length;
+
+ var flagsBox=$("flags");flagsBox.innerHTML="";
+ if(flags.length){
+  var p=document.createElement("p");p.className="hint";p.style.marginTop="16px";
+  p.textContent="Flagged sensational / graphic wording (headline + caption). Consider calmer wording:";
+  flagsBox.appendChild(p);
+  flags.forEach(function(f){
+   var d=document.createElement("div");d.className="flag";
+   var b=document.createElement("b");b.textContent="\u201C"+f.phrase+"\u201D";
+   d.appendChild(b);
+   d.appendChild(document.createTextNode(" — try: "+f.alt));
+   flagsBox.appendChild(d);
+  });
+ }
+
+ var capLen=caption.length;
+ $("capCount").textContent=capLen+" / 1024 characters"+(capLen>1024?" — over the limit by "+(capLen-1024):"");
+ var bar=$("capBar");
+ bar.style.width=Math.min(100,capLen/1024*100)+"%";
+ bar.classList.toggle("over",capLen>1024);
+
+ var hashtags=caption.match(/#[\p{L}\p{N}_]+/gu)||[];
+ $("hashCount").textContent=hashtags.length;
+
+ var sourceTotal=countUrls(headline+" "+caption+" "+sources);
+ $("sourceCount").textContent=sourceTotal;
+
+ // Checklist: [status, label, detail] status = pass | warn | fail
+ var items=[];
+ items.push(headline
+   ?(words.length<=8?["pass","Headline length",words.length+" word(s) — within the 8-word target."]
+                     :["warn","Headline length",words.length+" words — over the 8-word target. Shorten it."])
+   :["fail","Headline length","No headline entered yet."]);
+ items.push(!headline?["warn","ALL-CAPS ratio","Add a headline to check capitalisation."]
+   :(capsRatio<=30?["pass","ALL-CAPS ratio",capsRatio+"% capitals — calm and readable."]
+     :(capsRatio<=60?["warn","ALL-CAPS ratio",capsRatio+"% capitals — a lot of shouting. Use normal case."]
+                    :["fail","ALL-CAPS ratio",capsRatio+"% capitals — mostly ALL CAPS. Rewrite in normal case."])));
+ items.push(flags.length===0
+   ?["pass","Sensational / graphic words","None of the flagged phrases found. Still read it once for tone."]
+   :["fail","Sensational / graphic words",flags.length+" flagged phrase(s): "+flags.map(function(f){return f.phrase;}).join(", ")+". Use the calmer alternatives above."]);
+ items.push(capLen===0?["warn","Caption length","No caption entered yet."]
+   :(capLen<=1024?["pass","Caption length",capLen+" / 1024 characters."]
+                 :["fail","Caption length",capLen+" / 1024 characters — trim "+(capLen-1024)+" characters."]));
+ items.push(hashtags.length>=5&&hashtags.length<=8
+   ?["pass","Hashtags",hashtags.length+" hashtags — within the 5–8 target."]
+   :["warn","Hashtags",hashtags.length+" hashtags — target is 5–8."]);
+ items.push(sourceTotal>=2
+   ?["pass","Sources",sourceTotal+" source URL(s) detected — now open and verify each one."]
+   :["fail","Sources",sourceTotal+" source URL(s) detected — target is at least 2 independent sources."]);
+ items.push(["warn","Facts and policy (manual)","This tool cannot verify facts. Confirm with 2 sources, check media licence, avoid graphic content, and follow Facebook / Instagram policy before posting."]);
+
+ var list=$("checklist");list.innerHTML="";
+ var fails=0,warns=0;
+ items.forEach(function(it){
+  if(it[0]==="fail")fails++;if(it[0]==="warn")warns++;
+  var li=document.createElement("li");
+  var badge=document.createElement("span");
+  badge.className="badge "+(it[0]==="pass"?"pass":it[0]==="warn"?"warnb":"failb");
+  badge.textContent=it[0]==="pass"?"PASS":it[0]==="warn"?"WARN":"FIX";
+  var body=document.createElement("span");
+  var strong=document.createElement("strong");strong.textContent=it[1]+": ";
+  body.appendChild(strong);body.appendChild(document.createTextNode(it[2]));
+  li.appendChild(badge);li.appendChild(body);list.appendChild(li);
+ });
+
+ $("verdict").textContent=!headline?"Add a headline to start."
+   :(fails>0?"Not ready — fix "+fails+" item(s) below."
+     :(warns>1?"Nearly ready — check the warnings below.":"Looks ready on these checks — verify facts and policy manually."));
+
+ lastReport="Khabar Headline Checker report\nHeadline: "+(headline||"(none)")+
+  "\nWords: "+words.length+" (target <=8) | Characters: "+chars+" | ALL-CAPS: "+capsRatio+"%"+
+  "\nCaption: "+capLen+"/1024 | Hashtags: "+hashtags.length+" (target 5-8) | Source URLs: "+sourceTotal+" (target 2)"+
+  "\nFlagged: "+(flags.length?flags.map(function(f){return f.phrase;}).join(", "):"none")+
+  "\n"+items.map(function(it){return "["+it[0].toUpperCase()+"] "+it[1]+": "+it[2];}).join("\n")+
+  "\nNote: tool only — verify 2 sources and follow Facebook/Instagram policy.";
+}
+
+["headline","caption","sources"].forEach(function(id){$(id).addEventListener("input",update);});
+
+$("copyBtn").addEventListener("click",function(){
+ function done(ok){$("copyStatus").textContent=ok?"Report copied.":"Copy failed — select the checklist manually.";}
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(lastReport).then(function(){done(true);},function(){fallback();});
+ }else{fallback();}
+ function fallback(){
+  var ta=document.createElement("textarea");ta.value=lastReport;ta.style.position="fixed";ta.style.opacity="0";
+  document.body.appendChild(ta);ta.select();
+  var ok=false;try{ok=document.execCommand("copy");}catch(e){ok=false;}
+  document.body.removeChild(ta);done(ok);
+ }
+});
+
+update();
+</script>
+</body>
+</html>

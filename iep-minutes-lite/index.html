@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IEP Minutes Tracker Lite — Session Ledger</title>
+<meta name="description" content="Free simple tracker for promised vs delivered IEP service minutes. Data stays in your browser.">
+<style>
+  :root{
+    --bg:#000000;
+    --surface:#1c1c1e;
+    --surface-2:#2c2c2e;
+    --text:#f5f5f7;
+    --muted:#a1a1a6;
+    --border:#38383a;
+    --accent:#0a84ff;
+    --accent-text:#ffffff;
+    --warn:#ff9f0a;
+    --danger:#ff453a;
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+    line-height:1.5;
+    padding:24px 16px 48px;
+  }
+  .wrap{max-width:680px;margin:0 auto}
+  header{padding:24px 4px 8px}
+  .eyebrow{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  h1{font-size:34px;line-height:1.12;letter-spacing:-.02em;margin:0 0 10px;font-weight:700}
+  .sub{color:var(--muted);font-size:17px;margin:0;max-width:560px}
+  .card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:20px;
+    margin-top:16px;
+  }
+  h2{font-size:20px;letter-spacing:-.01em;margin:0 0 6px}
+  .hint{color:var(--muted);font-size:14px;margin:0 0 16px}
+  label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
+  label:first-of-type{margin-top:0}
+  input{
+    width:100%;
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    border-radius:12px;
+    color:var(--text);
+    font:inherit;
+    font-size:16px;
+    padding:12px 14px;
+    outline:none;
+    color-scheme:dark;
+  }
+  input:focus{border-color:var(--accent)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:520px){.grid{grid-template-columns:1fr}h1{font-size:30px}}
+  button{
+    font:inherit;
+    font-weight:600;
+    border:0;
+    border-radius:999px;
+    padding:12px 20px;
+    cursor:pointer;
+    min-height:48px;
+  }
+  button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .primary{background:var(--accent);color:var(--accent-text);width:100%;margin-top:18px}
+  .secondary{background:var(--surface-2);color:var(--text);border:1px solid var(--border)}
+  .danger{background:transparent;color:var(--danger);border:1px solid var(--border)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .row button{flex:1}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+  @media (max-width:520px){.stats{grid-template-columns:1fr}}
+  .stat{background:var(--surface-2);border-radius:14px;padding:16px}
+  .stat .num{font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+  .stat .cap{color:var(--muted);font-size:13px;margin-top:4px}
+  .stat.unknown .num{color:var(--warn)}
+  .bar{height:12px;background:var(--surface-2);border-radius:999px;overflow:hidden;margin-top:18px}
+  .bar-fill{height:100%;width:0%;background:var(--accent);border-radius:999px;transition:width .3s ease}
+  .bar-label{color:var(--muted);font-size:14px;margin-top:8px}
+  .note{
+    border-left:3px solid var(--warn);
+    padding:4px 0 4px 14px;
+    color:var(--muted);
+    font-size:14px;
+    margin-top:16px;
+  }
+  ul.sessions{list-style:none;margin:8px 0 0;padding:0}
+  ul.sessions li{
+    display:flex;align-items:center;gap:12px;
+    padding:12px 0;border-top:1px solid var(--border);
+  }
+  ul.sessions li:first-child{border-top:0}
+  .s-main{flex:1;min-width:0}
+  .s-date{font-weight:600}
+  .s-note{color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+  .s-min{font-weight:700;white-space:nowrap}
+  .remove{
+    background:transparent;color:var(--danger);
+    border:1px solid var(--border);
+    padding:8px 14px;min-height:40px;font-size:14px;
+  }
+  .empty{color:var(--muted);font-size:15px;margin:8px 0 0}
+  .msg{font-size:14px;margin-top:12px;min-height:20px;color:var(--muted)}
+  .msg.error{color:var(--danger)}
+  .cta{background:var(--surface);border:1px solid var(--accent)}
+  .price{font-size:17px;margin:12px 0}
+  .price strong{font-size:22px}
+  .cta ul{margin:10px 0;padding-left:20px;color:var(--muted)}
+  .cta li{margin:6px 0}
+  a.whatsapp{
+    display:block;text-align:center;text-decoration:none;
+    background:var(--accent);color:var(--accent-text);
+    font-weight:600;border-radius:999px;padding:14px 20px;margin-top:16px;
+  }
+  footer{color:var(--muted);font-size:13px;padding:24px 4px 0}
+  footer p{margin:8px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Session Ledger &middot; Free Lite Tool</p>
+    <h1>IEP Minutes Tracker Lite</h1>
+    <p class="sub">Compare promised service minutes with the sessions you have actually logged. Simple, private, and free.</p>
+  </header>
+
+  <section class="card" aria-labelledby="plan-heading">
+    <h2 id="plan-heading">1. Promised minutes</h2>
+    <p class="hint">Enter what the plan promises. Use a label or initials only &mdash; please do not enter a student&rsquo;s full name.</p>
+    <label for="label">Label (optional, e.g. initials or class)</label>
+    <input id="label" type="text" maxlength="60" placeholder="e.g. A. &mdash; Speech" autocomplete="off">
+    <div class="grid">
+      <div>
+        <label for="perWeek">Promised minutes per week</label>
+        <input id="perWeek" type="number" min="0" max="10080" step="1" inputmode="numeric" placeholder="e.g. 60">
+      </div>
+      <div>
+        <label for="weeks">Number of weeks in this period</label>
+        <input id="weeks" type="number" min="0" max="104" step="1" inputmode="numeric" placeholder="e.g. 9">
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="log-heading">
+    <h2 id="log-heading">2. Log a delivered session</h2>
+    <p class="hint">Add only sessions that actually happened. Anything you have not logged stays &ldquo;unknown&rdquo; below &mdash; it is never assumed missed.</p>
+    <div class="grid">
+      <div>
+        <label for="sessionDate">Session date</label>
+        <input id="sessionDate" type="date">
+      </div>
+      <div>
+        <label for="sessionMinutes">Minutes delivered</label>
+        <input id="sessionMinutes" type="number" min="1" max="1440" step="1" inputmode="numeric" placeholder="e.g. 30">
+      </div>
+    </div>
+    <label for="sessionNote">Note (optional)</label>
+    <input id="sessionNote" type="text" maxlength="120" placeholder="e.g. group session" autocomplete="off">
+    <button class="primary" id="addSession" type="button">Add delivered session</button>
+    <p class="msg" id="formMsg" role="status" aria-live="polite"></p>
+    <ul class="sessions" id="sessionList"></ul>
+    <p class="empty" id="emptyMsg">No sessions logged yet.</p>
+  </section>
+
+  <section class="card" aria-labelledby="summary-heading">
+    <h2 id="summary-heading">3. Summary</h2>
+    <div class="stats">
+      <div class="stat">
+        <div class="num" id="promisedTotal">0</div>
+        <div class="cap">Total promised minutes</div>
+      </div>
+      <div class="stat">
+        <div class="num" id="deliveredTotal">0</div>
+        <div class="cap">Delivered minutes logged</div>
+      </div>
+      <div class="stat unknown">
+        <div class="num" id="unknownTotal">0</div>
+        <div class="cap">Not yet logged / unknown</div>
+      </div>
+    </div>
+    <div class="bar" role="progressbar" aria-label="Delivered minutes as a share of promised minutes" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar">
+      <div class="bar-fill" id="progressFill"></div>
+    </div>
+    <p class="bar-label" id="progressLabel">Enter promised minutes to see progress.</p>
+    <p class="note">Past time with no session logged is shown as <strong>unknown</strong>, not missed. A session may have happened without being recorded here, may still be scheduled, or may need make-up time &mdash; this tool cannot tell which. Only your records can.</p>
+    <div class="row">
+      <button class="secondary" id="copySummary" type="button">Copy summary</button>
+      <button class="danger" id="clearData" type="button">Clear all data</button>
+    </div>
+    <p class="msg" id="summaryMsg" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="card cta" aria-labelledby="cta-heading">
+    <h2 id="cta-heading">Need the full tracker?</h2>
+    <p class="hint" style="margin-bottom:0">Session Ledger is the full version for teachers and service providers who track many students, sessions, and make-up minutes in one place.</p>
+    <p class="price"><strong>$9 one-time</strong> founding price for the first 50 buyers &middot; regular price $19 one-time</p>
+    <ul>
+      <li>Track multiple students and services, not just one plan</li>
+      <li>Keep a full session history you can review and share as a summary</li>
+      <li>One-time price &mdash; no subscription</li>
+    </ul>
+    <a class="whatsapp" href="https://wa.me/923485581969?text=Hi%2C%20I%20want%20Session%20Ledger%20at%20the%20founding%20price." target="_blank" rel="noopener">Ask on WhatsApp: 0348 5581969</a>
+    <p class="hint" style="margin:12px 0 0">Message to check founding availability before paying. No earnings or compliance outcome is guaranteed by this tool or by Session Ledger.</p>
+  </section>
+
+  <footer>
+    <p><strong>Privacy:</strong> your data stays in this browser (localStorage on this device). Nothing is sent to a server by this page. Clearing browser data, or using the Clear button above, deletes it.</p>
+    <p><strong>Not legal advice:</strong> this free tool is for personal record-keeping only. It is not legal, compliance, or professional advice, and it does not decide whether minutes were missed or owed. Check your school&rsquo;s records and policies, and speak to a qualified professional for advice about a specific case.</p>
+    <p>IEP Minutes Tracker Lite by Muhammad Ibrahim &middot; Session Ledger</p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var STORAGE_KEY = "iep-minutes-lite-v1";
+
+  var labelEl = document.getElementById("label");
+  var perWeekEl = document.getElementById("perWeek");
+  var weeksEl = document.getElementById("weeks");
+  var dateEl = document.getElementById("sessionDate");
+  var minutesEl = document.getElementById("sessionMinutes");
+  var noteEl = document.getElementById("sessionNote");
+  var listEl = document.getElementById("sessionList");
+  var emptyEl = document.getElementById("emptyMsg");
+  var formMsg = document.getElementById("formMsg");
+  var summaryMsg = document.getElementById("summaryMsg");
+
+  var state = { label: "", perWeek: "", weeks: "", sessions: [] };
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      var parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") {
+        state.label = typeof parsed.label === "string" ? parsed.label : "";
+        state.perWeek = parsed.perWeek != null ? String(parsed.perWeek) : "";
+        state.weeks = parsed.weeks != null ? String(parsed.weeks) : "";
+        state.sessions = Array.isArray(parsed.sessions) ? parsed.sessions.filter(function (s) {
+          return s && typeof s.date === "string" && isFinite(Number(s.minutes)) && Number(s.minutes) > 0;
+        }) : [];
+      }
+    } catch (e) { /* corrupted storage: start fresh */ }
+  }
+
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable */ }
+  }
+
+  function num(value) {
+    var n = Number(value);
+    return isFinite(n) && n > 0 ? n : 0;
+  }
+
+  function totals() {
+    var promised = num(state.perWeek) * num(state.weeks);
+    var delivered = state.sessions.reduce(function (sum, s) { return sum + Number(s.minutes); }, 0);
+    var unknown = Math.max(promised - delivered, 0);
+    var pct = promised > 0 ? Math.min(delivered / promised * 100, 100) : 0;
+    return { promised: promised, delivered: delivered, unknown: unknown, pct: pct };
+  }
+
+  function fmt(n) { return Math.round(n).toLocaleString("en-US"); }
+
+  function render() {
+    labelEl.value = state.label;
+    perWeekEl.value = state.perWeek;
+    weeksEl.value = state.weeks;
+
+    var sorted = state.sessions.slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+    listEl.innerHTML = "";
+    sorted.forEach(function (s) {
+      var li = document.createElement("li");
+      var main = document.createElement("div");
+      main.className = "s-main";
+      var d = document.createElement("div");
+      d.className = "s-date";
+      d.textContent = s.date;
+      main.appendChild(d);
+      if (s.note) {
+        var note = document.createElement("div");
+        note.className = "s-note";
+        note.textContent = s.note;
+        main.appendChild(note);
+      }
+      var mins = document.createElement("div");
+      mins.className = "s-min";
+      mins.textContent = fmt(Number(s.minutes)) + " min";
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "remove";
+      btn.textContent = "Remove";
+      btn.setAttribute("aria-label", "Remove session on " + s.date);
+      btn.addEventListener("click", function () {
+        state.sessions = state.sessions.filter(function (x) { return x.id !== s.id; });
+        save();
+        render();
+      });
+      li.appendChild(main);
+      li.appendChild(mins);
+      li.appendChild(btn);
+      listEl.appendChild(li);
+    });
+    emptyEl.style.display = sorted.length ? "none" : "block";
+
+    var t = totals();
+    document.getElementById("promisedTotal").textContent = fmt(t.promised);
+    document.getElementById("deliveredTotal").textContent = fmt(t.delivered);
+    document.getElementById("unknownTotal").textContent = fmt(t.unknown);
+    document.getElementById("progressFill").style.width = t.pct + "%";
+    document.getElementById("progressBar").setAttribute("aria-valuenow", String(Math.round(t.pct)));
+    var label = document.getElementById("progressLabel");
+    if (t.promised === 0) {
+      label.textContent = "Enter promised minutes to see progress.";
+    } else if (t.delivered > t.promised) {
+      label.textContent = fmt(t.delivered) + " of " + fmt(t.promised) + " promised minutes logged (" +
+        Math.round(t.delivered / t.promised * 100) + "%). Delivered is above the promised total for this period.";
+    } else {
+      label.textContent = fmt(t.delivered) + " of " + fmt(t.promised) + " promised minutes logged (" +
+        Math.round(t.pct) + "%). " + fmt(t.unknown) + " minutes are not yet logged / unknown.";
+    }
+  }
+
+  function bindPlan(el, key) {
+    el.addEventListener("input", function () {
+      state[key] = el.value;
+      save();
+      renderTotalsOnly();
+    });
+  }
+  // Re-render summary without resetting the input being typed in.
+  function renderTotalsOnly() {
+    var t = totals();
+    document.getElementById("promisedTotal").textContent = fmt(t.promised);
+    document.getElementById("deliveredTotal").textContent = fmt(t.delivered);
+    document.getElementById("unknownTotal").textContent = fmt(t.unknown);
+    document.getElementById("progressFill").style.width = t.pct + "%";
+    document.getElementById("progressBar").setAttribute("aria-valuenow", String(Math.round(t.pct)));
+    var label = document.getElementById("progressLabel");
+    if (t.promised === 0) {
+      label.textContent = "Enter promised minutes to see progress.";
+    } else if (t.delivered > t.promised) {
+      label.textContent = fmt(t.delivered) + " of " + fmt(t.promised) + " promised minutes logged (" +
+        Math.round(t.delivered / t.promised * 100) + "%). Delivered is above the promised total for this period.";
+    } else {
+      label.textContent = fmt(t.delivered) + " of " + fmt(t.promised) + " promised minutes logged (" +
+        Math.round(t.pct) + "%). " + fmt(t.unknown) + " minutes are not yet logged / unknown.";
+    }
+  }
+  bindPlan(labelEl, "label");
+  bindPlan(perWeekEl, "perWeek");
+  bindPlan(weeksEl, "weeks");
+
+  document.getElementById("addSession").addEventListener("click", function () {
+    formMsg.className = "msg";
+    var date = dateEl.value;
+    var minutes = Number(minutesEl.value);
+    if (!date) {
+      formMsg.className = "msg error";
+      formMsg.textContent = "Please choose the session date.";
+      dateEl.focus();
+      return;
+    }
+    if (!isFinite(minutes) || minutes <= 0 || minutes > 1440) {
+      formMsg.className = "msg error";
+      formMsg.textContent = "Please enter delivered minutes between 1 and 1440.";
+      minutesEl.focus();
+      return;
+    }
+    state.sessions.push({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+      date: date,
+      minutes: Math.round(minutes),
+      note: noteEl.value.trim().slice(0, 120)
+    });
+    save();
+    minutesEl.value = "";
+    noteEl.value = "";
+    formMsg.textContent = "Session added.";
+    render();
+  });
+
+  function summaryText() {
+    var t = totals();
+    var lines = [];
+    lines.push("IEP Minutes Tracker Lite — summary");
+    if (state.label.trim()) lines.push("Label: " + state.label.trim());
+    lines.push("Promised: " + fmt(num(state.perWeek)) + " min/week x " + fmt(num(state.weeks)) +
+      " weeks = " + fmt(t.promised) + " minutes");
+    lines.push("Delivered (logged): " + fmt(t.delivered) + " minutes in " + state.sessions.length + " session(s)");
+    lines.push("Not yet logged / unknown: " + fmt(t.unknown) + " minutes (not assumed missed)");
+    if (t.promised > 0) {
+      lines.push("Progress: " + Math.round(t.delivered / t.promised * 100) + "% of promised minutes logged");
+    }
+    var sorted = state.sessions.slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+    if (sorted.length) {
+      lines.push("Sessions:");
+      sorted.forEach(function (s) {
+        lines.push("- " + s.date + ": " + fmt(Number(s.minutes)) + " min" + (s.note ? " (" + s.note + ")" : ""));
+      });
+    }
+    lines.push("Note: unlogged past time is unknown, not assumed missed. Not legal advice.");
+    return lines.join("\n");
+  }
+
+  document.getElementById("copySummary").addEventListener("click", function () {
+    var text = summaryText();
+    function done() { summaryMsg.className = "msg"; summaryMsg.textContent = "Summary copied."; }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); }
+      catch (e) {
+        summaryMsg.className = "msg error";
+        summaryMsg.textContent = "Copy failed in this browser. Your summary is still shown above.";
+      }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else {
+      fallback();
+    }
+  });
+
+  document.getElementById("clearData").addEventListener("click", function () {
+    if (!window.confirm("Clear all data saved in this browser? This cannot be undone.")) return;
+    state = { label: "", perWeek: "", weeks: "", sessions: [] };
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* ignore */ }
+    dateEl.value = "";
+    minutesEl.value = "";
+    noteEl.value = "";
+    formMsg.textContent = "";
+    summaryMsg.className = "msg";
+    summaryMsg.textContent = "All data cleared from this browser.";
+    render();
+  });
+
+  // Default the session date to today (local date).
+  var now = new Date();
+  var iso = now.getFullYear() + "-" +
+    String(now.getMonth() + 1).padStart(2, "0") + "-" +
+    String(now.getDate()).padStart(2, "0");
+  dateEl.value = iso;
+
+  load();
+  render();
+})();
+</script>
+</body>
+</html>

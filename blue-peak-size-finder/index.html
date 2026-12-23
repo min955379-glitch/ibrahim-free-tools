@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blue Peak Size Finder + Order Builder</title>
+<meta name="description" content="Find your women's stitched clothing size and build a WhatsApp order for Blue Peak.">
+<style>
+:root{--bg:#0b0b0f;--surface:#17171d;--surface2:#1f1f27;--text:#f5f5f7;--muted:#a1a1aa;--border:#2c2c35;--accent:#0a84ff;--accent2:#64d2ff;--warn:#ffd60a;--bad:#ff6961;--radius:18px}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+.wrap{max-width:880px;margin:0 auto;padding:28px 18px 56px}
+h1{font-size:clamp(28px,6vw,42px);letter-spacing:-.02em;margin:8px 0 6px;line-height:1.1}
+.sub{color:var(--muted);margin:0 0 22px;max-width:640px}
+.eyebrow{color:var(--accent2);font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin:16px 0}
+.card h2{font-size:20px;margin:0 0 6px;letter-spacing:-.01em}.hint{color:var(--muted);font-size:14px;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+label{display:block;font-size:13px;color:var(--muted);margin:0 0 6px;font-weight:600}
+input,select,textarea{width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:12px;padding:12px 13px;font:inherit;font-size:16px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(10,132,255,.25)}
+textarea{min-height:84px;resize:vertical}
+.toggle{display:inline-flex;background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:4px;gap:4px;margin-bottom:16px}
+.toggle button{border:0;background:transparent;color:var(--muted);padding:8px 18px;border-radius:999px;font:inherit;font-weight:600;cursor:pointer}
+.toggle button.active{background:var(--accent);color:#fff}
+.result{background:#101a2a;border:1px solid #1d3a5f;border-radius:14px;padding:16px;margin-top:16px}
+.result .size{font-size:36px;font-weight:800;letter-spacing:-.02em}
+table{width:100%;border-collapse:collapse;font-size:14px;overflow:hidden}
+th,td{padding:10px 8px;text-align:center;border-bottom:1px solid var(--border)}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+tr.rec td{background:rgba(10,132,255,.16);font-weight:700}
+.tablewrap{overflow-x:auto}
+.btn{display:inline-block;border:0;border-radius:999px;padding:13px 20px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;text-align:center}
+.btn-primary{background:var(--accent);color:#fff}.btn-secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.btn:active{transform:scale(.98)}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+pre{white-space:pre-wrap;word-break:break-word;background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:16px;font:inherit;font-size:14px;margin:0}
+.note{font-size:13px;color:var(--muted)}.warn{color:var(--warn)}.total{font-size:22px;font-weight:800}
+footer{color:var(--muted);font-size:13px;text-align:center;margin-top:28px}
+@media(max-width:560px){.card{padding:16px}.actions .btn{flex:1 1 100%}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<p class="eyebrow">Blue Peak</p>
+<h1>Size Finder + Order Builder</h1>
+<p class="sub">Women's stitched clothing. Enter your measurements, get a recommended size, then build a clear WhatsApp order. This page only prepares the message — nothing is sent until you tap the WhatsApp link.</p>
+
+<section class="card">
+<h2>1. Your measurements</h2>
+<p class="hint">Measure around the fullest part. Keep the tape level and snug, not tight.</p>
+<div class="toggle" role="group" aria-label="Unit">
+<button type="button" id="unitIn" class="active">Inches</button>
+<button type="button" id="unitCm">Centimetres</button>
+</div>
+<div class="grid">
+<div><label for="bust">Bust (<span class="unitLabel">in</span>)</label><input id="bust" type="number" inputmode="decimal" min="0" step="0.1" placeholder="36"></div>
+<div><label for="waist">Waist (<span class="unitLabel">in</span>)</label><input id="waist" type="number" inputmode="decimal" min="0" step="0.1" placeholder="30"></div>
+<div><label for="hip">Hip (<span class="unitLabel">in</span>)</label><input id="hip" type="number" inputmode="decimal" min="0" step="0.1" placeholder="38"></div>
+</div>
+<div class="result" id="sizeResult" aria-live="polite">
+<div class="note">Recommended size</div>
+<div class="size" id="recSize">—</div>
+<p id="recAdvice" style="margin:6px 0 0">Enter at least one measurement to see a recommendation.</p>
+</div>
+</section>
+
+<section class="card">
+<h2>Size chart</h2>
+<p class="hint">Standard chart used by this tool, in inches. Your recommended row is highlighted. Always confirm the product's own chart before ordering, as cuts can vary.</p>
+<div class="tablewrap"><table id="chart">
+<thead><tr><th>Size</th><th>Bust</th><th>Waist</th><th>Hip</th></tr></thead>
+<tbody></tbody>
+</table></div>
+</section>
+
+<section class="card">
+<h2>2. Product and delivery</h2>
+<p class="hint">Cash on Delivery (COD): pay when your order arrives, subject to Blue Peak confirming availability and delivery charges.</p>
+<div class="grid">
+<div style="grid-column:span 2"><label for="product">Product name</label><input id="product" type="text" placeholder="e.g. Embroidered 3-piece suit — Blue"></div>
+<div><label for="price">Price (PKR)</label><input id="price" type="number" inputmode="numeric" min="0" step="1" placeholder="4500"></div>
+<div><label for="qty">Quantity</label><input id="qty" type="number" inputmode="numeric" min="1" step="1" value="1"></div>
+<div><label for="chosenSize">Size to order</label>
+<select id="chosenSize"><option>XS</option><option>S</option><option selected>M</option><option>L</option><option>XL</option><option>XXL</option></select></div>
+<div><label for="city">Delivery city</label><input id="city" type="text" placeholder="e.g. Abbottabad"></div>
+<div><label for="name">Your name</label><input id="name" type="text" autocomplete="name" placeholder="Full name"></div>
+<div><label for="phone">Phone / WhatsApp</label><input id="phone" type="tel" autocomplete="tel" placeholder="03xx xxxxxxx"></div>
+<div style="grid-column:1/-1"><label for="address">Delivery address</label><textarea id="address" autocomplete="street-address" placeholder="House, street, area, nearby landmark"></textarea></div>
+</div>
+<p style="margin:16px 0 0">Estimated product total: <span class="total" id="total">PKR 0</span> <span class="note">(delivery charges, if any, are confirmed by Blue Peak — not included here)</span></p>
+</section>
+
+<section class="card">
+<h2>3. Your order message</h2>
+<p class="hint">Review it, then copy it or open WhatsApp with it ready to send.</p>
+<pre id="orderText"></pre>
+<p class="note warn" id="missing" style="margin-top:12px"></p>
+<div class="actions">
+<a class="btn btn-primary" id="waLink" href="#" target="_blank" rel="noopener">Open WhatsApp order</a>
+<button class="btn btn-secondary" id="copyBtn" type="button">Copy order</button>
+</div>
+<p class="note" id="copyStatus" aria-live="polite"></p>
+</section>
+
+<footer>Blue Peak Size Finder — a free helper tool. Size is a recommendation only; confirm fit, stock, price and delivery with Blue Peak before paying.</footer>
+</main>
+
+<script>
+"use strict";
+var SIZES=[
+ {name:"XS",bust:32,waist:26,hip:34},
+ {name:"S",bust:34,waist:28,hip:36},
+ {name:"M",bust:36,waist:30,hip:38},
+ {name:"L",bust:38,waist:32,hip:40},
+ {name:"XL",bust:40,waist:34,hip:42},
+ {name:"XXL",bust:42,waist:36,hip:44}
+];
+var WA_NUMBER="923485581969";
+var unit="in"; // "in" or "cm"
+var recommended=null;
+var sizeTouched=false;
+
+function $(id){return document.getElementById(id);}
+function num(id){var v=parseFloat($(id).value);return isNaN(v)?null:v;}
+function toInches(v){return v===null?null:(unit==="cm"?v/2.54:v);}
+function fmtPKR(n){return "PKR "+Math.round(n).toLocaleString("en-PK");}
+
+// Build chart
+var tbody=document.querySelector("#chart tbody");
+SIZES.forEach(function(s){
+ var tr=document.createElement("tr");tr.id="row-"+s.name;
+ [s.name,s.bust,s.waist,s.hip].forEach(function(v){var td=document.createElement("td");td.textContent=v;tr.appendChild(td);});
+ tbody.appendChild(tr);
+});
+
+function setUnit(u){
+ // Convert existing values so the person does not have to retype.
+ if(u!==unit){
+  ["bust","waist","hip"].forEach(function(id){
+   var v=num(id);if(v===null)return;
+   var converted=(u==="cm")?v*2.54:v/2.54;
+   $(id).value=Math.round(converted*10)/10;
+  });
+ }
+ unit=u;
+ $("unitIn").classList.toggle("active",u==="in");
+ $("unitCm").classList.toggle("active",u==="cm");
+ document.querySelectorAll(".unitLabel").forEach(function(el){el.textContent=(u==="in"?"in":"cm");});
+ update();
+}
+$("unitIn").addEventListener("click",function(){setUnit("in");});
+$("unitCm").addEventListener("click",function(){setUnit("cm");});
+$("chosenSize").addEventListener("change",function(){sizeTouched=true;update();});
+
+function recommend(){
+ var m={bust:toInches(num("bust")),waist:toInches(num("waist")),hip:toInches(num("hip"))};
+ var keys=["bust","waist","hip"].filter(function(k){return m[k]!==null&&m[k]>0;});
+ if(!keys.length)return null;
+ // Smallest size that fits every given measurement; track between-sizes.
+ var idx=-1,between=false,over=false;
+ keys.forEach(function(k){
+  var found=-1;
+  for(var i=0;i<SIZES.length;i++){if(m[k]<=SIZES[i][k]){found=i;break;}}
+  if(found===-1){found=SIZES.length-1;over=true;}
+  // Between sizes: above the previous size but not exactly on this one.
+  if(found>0&&m[k]>SIZES[found-1][k]&&m[k]<SIZES[found][k])between=true;
+  if(found>idx)idx=found;
+ });
+ return {index:idx,size:SIZES[idx],between:between,over:over,measurements:m,keys:keys};
+}
+
+function update(){
+ var r=recommend();
+ recommended=r;
+ SIZES.forEach(function(s){$("row-"+s.name).classList.toggle("rec",!!r&&r.size.name===s.name);});
+ if(!r){
+  $("recSize").textContent="—";
+  $("recAdvice").textContent="Enter at least one measurement to see a recommendation.";
+ }else{
+  $("recSize").textContent=r.size.name;
+  var msg="Based on your "+r.keys.join(", ")+" measurement"+(r.keys.length>1?"s":"")+", size "+r.size.name+" (bust "+r.size.bust+", waist "+r.size.waist+", hip "+r.size.hip+" in) is the closest fit.";
+  if(r.between)msg+=" You are between sizes — size up to "+r.size.name+" for comfort, especially for stitched clothing with little stretch.";
+  if(r.over)msg+=" One measurement is above the XXL chart value, so XXL is shown as the largest available here — please confirm fit with Blue Peak before ordering.";
+  $("recAdvice").textContent=msg;
+  if(!sizeTouched)$("chosenSize").value=r.size.name;
+ }
+ buildOrder(r);
+}
+
+function buildOrder(r){
+ var product=$("product").value.trim();
+ var price=num("price")||0;
+ var qty=Math.max(1,parseInt($("qty").value,10)||1);
+ var size=$("chosenSize").value;
+ var city=$("city").value.trim(),name=$("name").value.trim(),phone=$("phone").value.trim(),address=$("address").value.trim();
+ var total=price*qty;
+ $("total").textContent=fmtPKR(total);
+
+ var lines=[
+  "Assalam-o-Alaikum, I want to order from Blue Peak.",
+  "",
+  "Product: "+(product||"(not entered)"),
+  "Size: "+size+(r?" (recommended: "+r.size.name+")":""),
+  "Quantity: "+qty,
+  "Price: "+fmtPKR(price)+" each",
+  "Product total: "+fmtPKR(total)+" (delivery charges to be confirmed)",
+  "Payment: Cash on Delivery (COD)",
+  "",
+  "Name: "+(name||"(not entered)"),
+  "Phone: "+(phone||"(not entered)"),
+  "City: "+(city||"(not entered)"),
+  "Address: "+(address||"(not entered)"),
+  "",
+  "Please confirm availability, delivery charges and delivery time. Thank you."
+ ];
+ var text=lines.join("\n");
+ $("orderText").textContent=text;
+ $("waLink").href="https://wa.me/"+WA_NUMBER+"?text="+encodeURIComponent(text);
+
+ var missing=[];
+ if(!product)missing.push("product name");
+ if(!price)missing.push("price");
+ if(!name)missing.push("your name");
+ if(!phone)missing.push("phone");
+ if(!city)missing.push("delivery city");
+ if(!address)missing.push("address");
+ $("missing").textContent=missing.length?("Still missing: "+missing.join(", ")+". You can still copy or send, but a complete order is confirmed faster."):"";
+}
+
+["bust","waist","hip","product","price","qty","city","name","phone","address"].forEach(function(id){
+ $(id).addEventListener("input",update);
+});
+
+$("copyBtn").addEventListener("click",function(){
+ var text=$("orderText").textContent;
+ function done(ok){$("copyStatus").textContent=ok?"Order copied. Paste it into WhatsApp or any chat.":"Copy did not work in this browser — select the message above and copy it manually.";}
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(text).then(function(){done(true);},function(){fallback();});
+ }else{fallback();}
+ function fallback(){
+  var ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+  document.body.appendChild(ta);ta.select();
+  var ok=false;try{ok=document.execCommand("copy");}catch(e){ok=false;}
+  document.body.removeChild(ta);done(ok);
+ }
+});
+
+update();
+</script>
+</body>
+</html>

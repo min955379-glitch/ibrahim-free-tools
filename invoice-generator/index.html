@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Invoice / Receipt Generator — Ibrahim Promo Studio</title>
+<meta name="description" content="Create a clean invoice or receipt, print it or save it as PDF, and copy a WhatsApp summary.">
+<style>
+*{box-sizing:border-box}
+:root{--bg:#0b0c10;--card:#15171d;--card2:#1c1f27;--text:#f5f5f7;--muted:#a1a1aa;--line:#2a2e38;--accent:#0a84ff;--danger:#ff453a;--radius:18px}
+html[data-theme="light"]{--bg:#f5f5f7;--card:#fff;--card2:#f0f0f3;--text:#1d1d1f;--muted:#6e6e73;--line:#d9d9de}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.45}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 18px 48px}
+header{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-bottom:20px}
+h1{font-size:clamp(28px,5vw,42px);letter-spacing:-.03em;margin:0 0 6px}
+.sub{color:var(--muted);margin:0;max-width:640px}
+.layout{display:grid;grid-template-columns:minmax(320px,1fr) minmax(320px,1.05fr);gap:18px;align-items:start}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:13px}
+label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px}
+input,textarea,select{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-size:15px;outline:none;font-family:inherit}
+input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(10,132,255,.25)}
+textarea{resize:vertical;min-height:64px}
+button{border:1px solid var(--line);border-radius:999px;padding:11px 18px;font-size:15px;font-weight:650;cursor:pointer;background:var(--card2);color:var(--text)}
+button.primary{background:var(--accent);color:#fff;border-color:transparent}
+button:active{transform:scale(.98)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.item{display:grid;grid-template-columns:1fr 74px 110px 40px;gap:8px;margin-bottom:9px;align-items:end}
+.item label{margin-bottom:4px}
+.del{padding:10px 0;color:var(--danger)}
+.small{font-size:13px;color:var(--muted)}
+.msg{min-height:20px;font-size:14px;color:var(--muted)}
+h2{font-size:19px;letter-spacing:-.02em;margin:0 0 12px}
+/* Paper preview: always light, even in dark UI */
+.paper{background:#fff;color:#1d1d1f;border-radius:8px;padding:34px 34px 28px;box-shadow:0 12px 40px rgba(0,0,0,.35);min-height:640px}
+.paper .top{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;border-bottom:3px solid #0a84ff;padding-bottom:16px}
+.paper .biz{font-size:26px;font-weight:800;letter-spacing:-.02em}
+.paper .doc{font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#0a84ff;text-align:right}
+.paper .meta{color:#555;font-size:14px;margin-top:3px}
+.paper table{width:100%;border-collapse:collapse;margin:20px 0 6px}
+.paper th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#777;border-bottom:1px solid #ddd;padding:8px 6px}
+.paper td{padding:10px 6px;border-bottom:1px solid #eee;font-size:15px;vertical-align:top}
+.paper .r{text-align:right;white-space:nowrap}
+.paper .totals{margin-left:auto;width:min(300px,100%);margin-top:14px}
+.paper .totals div{display:flex;justify-content:space-between;padding:6px 0;font-size:15px}
+.paper .totals .due{border-top:2px solid #1d1d1f;margin-top:6px;padding-top:10px;font-size:19px;font-weight:800}
+.paper .notes{margin-top:24px;background:#f5f5f7;border-radius:10px;padding:14px 16px;font-size:14px;color:#333;white-space:pre-wrap}
+.paper .thanks{margin-top:22px;color:#777;font-size:13px;text-align:center}
+@media(max-width:560px){.wrap{padding:20px 14px 36px}.card{padding:16px}.paper{padding:22px 18px;min-height:0}.item{grid-template-columns:1fr 64px 92px 36px}button{flex:1}}
+@media print{
+  body{background:#fff}
+  .no-print{display:none !important}
+  .wrap{padding:0;max-width:none}
+  .layout{display:block}
+  .paper{box-shadow:none;border-radius:0;min-height:auto;padding:12mm 10mm}
+  @page{size:A4;margin:8mm}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="no-print">
+  <div>
+    <h1>Invoice / Receipt Generator</h1>
+    <p class="sub">Fill the details, check the live preview, then print or save as PDF. Your draft saves automatically in this browser.</p>
+  </div>
+  <button id="themeBtn" type="button" aria-label="Toggle dark or light mode">Light mode</button>
+</header>
+
+<div class="layout">
+<div class="no-print">
+  <section class="card" aria-label="Invoice details">
+    <h2>Details</h2>
+    <div class="grid">
+      <div><label for="biz">Business name</label><input id="biz" type="text" value="Ibrahim Promo Studio" autocomplete="organization"></div>
+      <div><label for="whatsapp">WhatsApp</label><input id="whatsapp" type="tel" value="03485581969" autocomplete="tel"></div>
+      <div><label for="client">Client name</label><input id="client" type="text" placeholder="Client name" autocomplete="off"></div>
+      <div><label for="docType">Document type</label>
+        <select id="docType"><option value="Invoice">Invoice</option><option value="Receipt">Receipt</option></select></div>
+      <div><label for="invNo">Invoice number</label><input id="invNo" type="text" autocomplete="off"></div>
+      <div><label for="date">Date</label><input id="date" type="date"></div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button id="newNoBtn" type="button">New invoice number</button>
+    </div>
+  </section>
+
+  <section class="card" aria-label="Line items">
+    <h2>Items</h2>
+    <div id="items"></div>
+    <button id="addItemBtn" type="button">Add item</button>
+    <div class="grid" style="margin-top:16px">
+      <div><label for="discount">Discount (PKR)</label><input id="discount" type="number" min="0" step="any" inputmode="decimal" value="0"></div>
+      <div><label for="advance">Advance paid (PKR)</label><input id="advance" type="number" min="0" step="any" inputmode="decimal" value="0"></div>
+    </div>
+    <div style="margin-top:14px">
+      <label for="notes">Notes / payment terms</label>
+      <textarea id="notes" placeholder="e.g. Payment via Easypaisa / JazzCash. Balance due on delivery."></textarea>
+    </div>
+  </section>
+
+  <section class="card" aria-label="Actions">
+    <div class="row">
+      <button class="primary" id="printBtn" type="button">Print / Save PDF</button>
+      <button id="copyBtn" type="button">Copy WhatsApp summary</button>
+      <button id="resetBtn" type="button">Start new invoice</button>
+    </div>
+    <p class="small">Print opens your browser print screen — choose “Save as PDF” there to keep a PDF file. Only the invoice prints, not this form.</p>
+    <p class="msg" id="msg" aria-live="polite"></p>
+  </section>
+</div>
+
+<section aria-label="Invoice preview">
+  <div class="paper" id="paper">
+    <div class="top">
+      <div>
+        <div class="biz" id="pBiz">Ibrahim Promo Studio</div>
+        <div class="meta" id="pWhatsapp">WhatsApp: 03485581969</div>
+      </div>
+      <div>
+        <div class="doc" id="pDoc">Invoice</div>
+        <div class="meta" id="pNo"></div>
+        <div class="meta" id="pDate"></div>
+      </div>
+    </div>
+    <div class="meta" style="margin-top:16px">Billed to</div>
+    <div style="font-size:18px;font-weight:700" id="pClient">—</div>
+    <table>
+      <thead><tr><th>Description</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">Amount</th></tr></thead>
+      <tbody id="pItems"></tbody>
+    </table>
+    <div class="totals">
+      <div><span>Subtotal</span><strong id="pSub">PKR 0</strong></div>
+      <div id="pDiscRow"><span>Discount</span><strong id="pDisc">PKR 0</strong></div>
+      <div><span>Total</span><strong id="pTotal">PKR 0</strong></div>
+      <div><span>Advance paid</span><strong id="pAdv">PKR 0</strong></div>
+      <div class="due"><span>Balance due</span><span id="pDue">PKR 0</span></div>
+    </div>
+    <div class="notes" id="pNotes" style="display:none"></div>
+    <div class="thanks" id="pThanks">Thank you for your business.</div>
+  </div>
+</section>
+</div>
+</main>
+
+<script>
+"use strict";
+var LS_DRAFT = "invoice-generator-draft-v1";
+var LS_THEME = "invoice-generator-theme";
+var $ = function(id){ return document.getElementById(id); };
+
+function num(v){ var n = parseFloat(v); return isFinite(n) && n > 0 ? n : 0; }
+function fmt(n){
+  var sign = n < 0 ? "-" : "";
+  return sign + "PKR " + Math.abs(n).toLocaleString("en-PK",{minimumFractionDigits:0,maximumFractionDigits:2});
+}
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function todayISO(){
+  var d = new Date();
+  function p(n){ return (n < 10 ? "0" : "") + n; }
+  return d.getFullYear() + "-" + p(d.getMonth()+1) + "-" + p(d.getDate());
+}
+function autoNumber(){
+  var d = new Date();
+  function p(n){ return (n < 10 ? "0" : "") + n; }
+  return "INV-" + d.getFullYear() + p(d.getMonth()+1) + p(d.getDate()) + "-" + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
+}
+function prettyDate(iso){
+  if (!iso) return "";
+  var parts = iso.split("-");
+  if (parts.length !== 3) return iso;
+  var d = new Date(+parts[0], +parts[1]-1, +parts[2]);
+  if (isNaN(d.getTime())) return iso;
+  return d.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
+}
+
+/* State */
+var items = [{desc:"",qty:1,rate:0}];
+function collect(){
+  return {
+    biz:$("biz").value, whatsapp:$("whatsapp").value, client:$("client").value,
+    docType:$("docType").value, invNo:$("invNo").value, date:$("date").value,
+    discount:num($("discount").value), advance:num($("advance").value),
+    notes:$("notes").value, items:items
+  };
+}
+function totals(s){
+  var sub = 0;
+  s.items.forEach(function(it){ sub += num(it.qty) * num(it.rate); });
+  var total = Math.max(0, sub - s.discount);
+  var due = total - s.advance;
+  return {sub:sub,total:total,due:due};
+}
+function save(){
+  try { localStorage.setItem(LS_DRAFT, JSON.stringify(collect())); } catch(e) {}
+}
+
+/* Item editor rows */
+function renderItemEditors(){
+  var box = $("items");
+  box.innerHTML = "";
+  items.forEach(function(it, i){
+    var row = document.createElement("div");
+    row.className = "item";
+    row.innerHTML =
+      '<div><label>Description</label><input type="text" data-f="desc" placeholder="Service / product" value="' + esc(it.desc) + '"></div>' +
+      '<div><label>Qty</label><input type="number" data-f="qty" min="0" step="any" inputmode="decimal" value="' + esc(it.qty) + '"></div>' +
+      '<div><label>Rate (PKR)</label><input type="number" data-f="rate" min="0" step="any" inputmode="decimal" value="' + esc(it.rate) + '"></div>' +
+      '<button type="button" class="del" aria-label="Remove item ' + (i+1) + '">×</button>';
+    row.querySelectorAll("input").forEach(function(inp){
+      inp.addEventListener("input", function(){
+        var f = inp.getAttribute("data-f");
+        items[i][f] = f === "desc" ? inp.value : num(inp.value);
+        render();
+      });
+    });
+    row.querySelector(".del").addEventListener("click", function(){
+      items.splice(i,1);
+      if (!items.length) items.push({desc:"",qty:1,rate:0});
+      renderItemEditors(); render();
+    });
+    box.appendChild(row);
+  });
+}
+
+/* Preview */
+function render(){
+  var s = collect(), t = totals(s);
+  $("pBiz").textContent = s.biz.trim() || "Business name";
+  $("pWhatsapp").textContent = s.whatsapp.trim() ? "WhatsApp: " + s.whatsapp.trim() : "";
+  $("pDoc").textContent = s.docType;
+  $("pNo").textContent = s.invNo.trim() ? "No. " + s.invNo.trim() : "";
+  $("pDate").textContent = prettyDate(s.date);
+  $("pClient").textContent = s.client.trim() || "—";
+  var html = "";
+  s.items.forEach(function(it){
+    var amount = num(it.qty) * num(it.rate);
+    html += "<tr><td>" + esc(it.desc.trim() || "—") + "</td>" +
+      '<td class="r">' + num(it.qty).toLocaleString("en-PK") + "</td>" +
+      '<td class="r">' + fmt(num(it.rate)) + "</td>" +
+      '<td class="r">' + fmt(amount) + "</td></tr>";
+  });
+  $("pItems").innerHTML = html;
+  $("pSub").textContent = fmt(t.sub);
+  $("pDiscRow").style.display = s.discount > 0 ? "flex" : "none";
+  $("pDisc").textContent = "- " + fmt(s.discount);
+  $("pTotal").textContent = fmt(t.total);
+  $("pAdv").textContent = fmt(s.advance);
+  $("pDue").textContent = fmt(t.due);
+  var notes = s.notes.trim();
+  $("pNotes").style.display = notes ? "block" : "none";
+  $("pNotes").textContent = notes;
+  document.title = s.docType + " " + (s.invNo.trim() || "") + " — " + (s.biz.trim() || "Invoice");
+  save();
+}
+
+function whatsappSummary(){
+  var s = collect(), t = totals(s);
+  var lines = [
+    "*" + (s.biz.trim() || "Invoice") + "*",
+    s.docType + (s.invNo.trim() ? " No. " + s.invNo.trim() : "") + (s.date ? " — " + prettyDate(s.date) : ""),
+    s.client.trim() ? "Client: " + s.client.trim() : null,
+    ""
+  ];
+  s.items.forEach(function(it){
+    if (!it.desc.trim() && !num(it.rate)) return;
+    lines.push("• " + (it.desc.trim() || "Item") + " × " + num(it.qty) + " @ " + fmt(num(it.rate)) + " = " + fmt(num(it.qty)*num(it.rate)));
+  });
+  lines.push("");
+  lines.push("Subtotal: " + fmt(t.sub));
+  if (s.discount > 0) lines.push("Discount: - " + fmt(s.discount));
+  lines.push("Total: " + fmt(t.total));
+  lines.push("Advance paid: " + fmt(s.advance));
+  lines.push("*Balance due: " + fmt(t.due) + "*");
+  if (s.notes.trim()) { lines.push(""); lines.push(s.notes.trim()); }
+  if (s.whatsapp.trim()) lines.push("WhatsApp: " + s.whatsapp.trim());
+  return lines.filter(function(x){ return x !== null; }).join("\n");
+}
+function copyText(text, done){
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function(){ done(true); }, function(){ fallback(); });
+  } else { fallback(); }
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch(e) { ok = false; }
+    document.body.removeChild(ta); done(ok);
+  }
+}
+
+/* Restore draft or start fresh */
+function restore(){
+  var draft = null;
+  try {
+    var raw = localStorage.getItem(LS_DRAFT);
+    if (raw) draft = JSON.parse(raw);
+  } catch(e) {}
+  if (draft && typeof draft === "object") {
+    $("biz").value = draft.biz || "Ibrahim Promo Studio";
+    $("whatsapp").value = draft.whatsapp || "03485581969";
+    $("client").value = draft.client || "";
+    $("docType").value = draft.docType === "Receipt" ? "Receipt" : "Invoice";
+    $("invNo").value = draft.invNo || autoNumber();
+    $("date").value = draft.date || todayISO();
+    $("discount").value = num(draft.discount);
+    $("advance").value = num(draft.advance);
+    $("notes").value = draft.notes || "";
+    if (Array.isArray(draft.items) && draft.items.length) {
+      items = draft.items.map(function(it){
+        return {desc:String(it.desc || ""),qty:num(it.qty) || 1,rate:num(it.rate)};
+      });
+    }
+  } else {
+    $("invNo").value = autoNumber();
+    $("date").value = todayISO();
+  }
+}
+
+/* Events */
+["biz","whatsapp","client","docType","invNo","date","discount","advance","notes"].forEach(function(id){
+  $(id).addEventListener("input", render);
+  $(id).addEventListener("change", render);
+});
+$("addItemBtn").addEventListener("click", function(){
+  items.push({desc:"",qty:1,rate:0});
+  renderItemEditors(); render();
+  var inputs = $("items").querySelectorAll('input[data-f="desc"]');
+  if (inputs.length) inputs[inputs.length-1].focus();
+});
+$("newNoBtn").addEventListener("click", function(){
+  $("invNo").value = autoNumber();
+  $("date").value = todayISO();
+  render();
+  $("msg").textContent = "New invoice number and today's date set.";
+});
+$("printBtn").addEventListener("click", function(){ window.print(); });
+$("copyBtn").addEventListener("click", function(){
+  copyText(whatsappSummary(), function(ok){
+    $("msg").textContent = ok ? "WhatsApp summary copied. Paste it into the chat." : "Copy failed in this browser.";
+  });
+});
+$("resetBtn").addEventListener("click", function(){
+  $("client").value = ""; $("discount").value = "0"; $("advance").value = "0";
+  $("notes").value = ""; $("docType").value = "Invoice";
+  $("invNo").value = autoNumber(); $("date").value = todayISO();
+  items = [{desc:"",qty:1,rate:0}];
+  renderItemEditors(); render();
+  $("msg").textContent = "New blank invoice started. Business name and WhatsApp kept.";
+});
+
+/* Theme: dark by default, remembered */
+function applyTheme(t){
+  document.documentElement.setAttribute("data-theme", t);
+  $("themeBtn").textContent = t === "dark" ? "Light mode" : "Dark mode";
+  try { localStorage.setItem(LS_THEME, t); } catch(e) {}
+}
+var savedTheme = null;
+try { savedTheme = localStorage.getItem(LS_THEME); } catch(e) {}
+applyTheme(savedTheme === "light" ? "light" : "dark");
+$("themeBtn").addEventListener("click", function(){
+  applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+});
+
+restore();
+renderItemEditors();
+render();
+</script>
+</body>
+</html>

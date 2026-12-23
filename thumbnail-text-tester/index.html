@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thumbnail Text Tester — Ibrahim Promo Studio</title>
+<meta name="description" content="Free thumbnail text tester. Preview thumbnail text at phone size, check word count, readability and contrast before you publish.">
+<style>
+:root{--bg:#f5f5f7;--surface:#fff;--surface2:#f0f0f3;--text:#1d1d1f;--muted:#6e6e73;--border:#d9d9de;--accent:#0066cc;--accent-text:#fff;--shadow:0 8px 30px rgba(0,0,0,.08);--radius:18px}
+html[data-theme="dark"]{--bg:#0b0b0f;--surface:#17171c;--surface2:#202028;--text:#f5f5f7;--muted:#a1a1a6;--border:#2c2c34;--accent:#2997ff;--accent-text:#fff;--shadow:0 8px 30px rgba(0,0,0,.35)}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:28px 18px 56px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:22px}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.08;letter-spacing:-.02em;margin:0 0 8px}
+.sub{color:var(--muted);max-width:620px;margin:0}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+label:first-child{margin-top:0}
+input[type=text],textarea,select{width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface2);color:var(--text);font:inherit}
+textarea{min-height:72px;resize:vertical}
+input[type=color]{width:64px;height:44px;border:1px solid var(--border);border-radius:10px;background:var(--surface2);padding:4px;vertical-align:middle}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:inherit;border:1px solid var(--border);background:var(--surface2);color:var(--text);padding:10px 16px;border-radius:999px;cursor:pointer}
+button:hover{opacity:.9}
+button.primary{background:var(--accent);color:var(--accent-text);border-color:var(--accent);font-weight:600}
+button.active{background:var(--text);color:var(--bg);border-color:var(--text)}
+.small{font-size:13px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+@media(max-width:560px){.stats{grid-template-columns:1fr}}
+.stat{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:14px}
+.stat b{font-size:24px;display:block;line-height:1.1}
+.scorebar{height:10px;background:var(--surface2);border:1px solid var(--border);border-radius:999px;overflow:hidden;margin:10px 0 6px}
+.scorefill{height:100%;background:var(--accent);width:0%;transition:width .25s}
+.preview-wrap{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
+.thumb{position:relative;overflow:hidden;border-radius:12px;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;flex:none}
+.thumb.small-size{width:168px}
+.thumb.large-size{width:min(100%,448px)}
+.thumb-text{font-weight:900;line-height:.95;letter-spacing:-.01em;text-transform:uppercase;word-break:break-word;max-width:96%}
+.safe{position:absolute;inset:0;pointer-events:none;display:none}
+.safe.on{display:block}
+.safe .guide{position:absolute;inset:7% 5%;border:2px dashed rgba(255,255,255,.9);outline:1px solid rgba(0,0,0,.45);border-radius:6px}
+.safe .timestamp{position:absolute;right:4px;bottom:4px;background:rgba(0,0,0,.82);color:#fff;font-size:10px;font-weight:700;padding:2px 5px;border-radius:4px;border:1px solid rgba(255,255,255,.7)}
+.safe .label{position:absolute;left:6px;top:5px;background:rgba(0,0,0,.72);color:#fff;font-size:10px;padding:2px 6px;border-radius:999px}
+.title-preview{margin-top:10px;font-weight:600;max-width:448px}
+.title-preview.small-title{max-width:168px;font-size:13px;line-height:1.3}
+ul{padding-left:20px}
+footer{color:var(--muted);font-size:13px;margin-top:26px}
+.toast{margin-top:10px;color:var(--accent);font-weight:600;min-height:1.4em}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div>
+<h1>Thumbnail Text Tester</h1>
+<p class="sub">Type your thumbnail text, see it at real phone size, and check readability before you publish. Free, works offline in your browser. Nothing is uploaded.</p>
+</div>
+<button id="themeBtn" type="button" aria-label="Toggle dark mode">Light mode</button>
+</header>
+
+<section class="card">
+<div class="grid">
+<div>
+<label for="thumbText">Thumbnail text</label>
+<input id="thumbText" type="text" maxlength="80" value="I TRIED IT FOR 30 DAYS" autocomplete="off">
+<label for="videoTitle">Video title</label>
+<textarea id="videoTitle" maxlength="140">I Tried It for 30 Days — Honest Results You Should See</textarea>
+<p class="small">Tip: thumbnail text should add curiosity, not repeat the whole title.</p>
+
+<label>Font size preset</label>
+<div class="row" role="group" aria-label="Font size presets">
+<button type="button" class="preset" data-scale="0.82">Compact</button>
+<button type="button" class="preset active" data-scale="1">Bold</button>
+<button type="button" class="preset" data-scale="1.22">Huge</button>
+</div>
+
+<label>Safe-area guide</label>
+<div class="row">
+<button type="button" id="safeBtn" aria-pressed="true">Guide: On</button>
+<span class="small">Dashed area is safer for text. Bottom-right corner is where the timestamp usually sits.</span>
+</div>
+</div>
+
+<div>
+<label>Colours</label>
+<div class="row">
+<span>Background<br><input id="bgColor" type="color" value="#111827"></span>
+<span>Text<br><input id="textColor" type="color" value="#ffffff"></span>
+</div>
+<div class="row" style="margin-top:12px">
+<button type="button" class="swatch" data-bg="#111827" data-fg="#ffffff">Dark / White</button>
+<button type="button" class="swatch" data-bg="#facc15" data-fg="#111111">Yellow / Black</button>
+<button type="button" class="swatch" data-bg="#1d4ed8" data-fg="#ffffff">Blue / White</button>
+<button type="button" class="swatch" data-bg="#ffffff" data-fg="#111111">White / Black</button>
+</div>
+
+<div class="stats">
+<div class="stat"><span class="small">Words</span><b id="wordCount">0</b><span class="small" id="wordHint"></span></div>
+<div class="stat"><span class="small">Characters</span><b id="charCount">0</b><span class="small">thumbnail text</span></div>
+<div class="stat"><span class="small">Contrast ratio</span><b id="contrastOut">—</b><span class="small" id="contrastHint"></span></div>
+</div>
+
+<label>Readability score</label>
+<div class="scorebar" aria-hidden="true"><div class="scorefill" id="scoreFill"></div></div>
+<p><strong id="scoreOut">0 / 100</strong> <span class="small" id="scoreHint"></span></p>
+<ul id="tips" class="small"></ul>
+</div>
+</div>
+</section>
+
+<section class="card">
+<h2 style="margin-top:0">Preview</h2>
+<div class="preview-wrap">
+<div>
+<p class="small"><strong>Phone size — about 168px wide</strong><br>If you cannot read this quickly, shorten the text.</p>
+<div class="thumb small-size" id="thumbSmall"><div class="thumb-text" id="textSmall"></div><div class="safe on"><div class="guide"></div><div class="label">Safe area</div><div class="timestamp">12:34</div></div></div>
+<div class="title-preview small-title" id="titleSmall"></div>
+</div>
+<div style="flex:1;min-width:260px">
+<p class="small"><strong>Larger preview</strong></p>
+<div class="thumb large-size" id="thumbLarge"><div class="thumb-text" id="textLarge"></div><div class="safe on"><div class="guide"></div><div class="label">Safe area</div><div class="timestamp">12:34</div></div></div>
+<div class="title-preview" id="titleLarge"></div>
+</div>
+</div>
+<div class="row" style="margin-top:18px">
+<button type="button" class="primary" id="copyBtn">Copy summary</button>
+<span class="small">Copies text, title, counts, score and contrast.</span>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</section>
+
+<section class="card">
+<h2 style="margin-top:0">How the score works</h2>
+<p class="small">This is a simple guide, not a guarantee of views. It rewards 4 words or fewer, penalises long words and low contrast, and checks whether the thumbnail text repeats too much of the title. Always look at the phone-size preview with your own eyes.</p>
+<p class="small">Need a thumbnail designed for you? Ibrahim Promo Studio — WhatsApp <a href="https://wa.me/923485581969" target="_blank" rel="noopener">03485581969</a>.</p>
+</section>
+
+<footer>Thumbnail Text Tester by Ibrahim Promo Studio. Runs locally in your browser; no data is sent anywhere.</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var scale=1, safeOn=true;
+
+function hexToRgb(hex){
+  hex=hex.replace("#","");
+  if(hex.length===3){hex=hex.split("").map(function(c){return c+c;}).join("");}
+  var n=parseInt(hex,16);
+  return {r:(n>>16)&255,g:(n>>8)&255,b:n&255};
+}
+function luminance(rgb){
+  function f(v){v=v/255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);}
+  return 0.2126*f(rgb.r)+0.7152*f(rgb.g)+0.0722*f(rgb.b);
+}
+function contrastRatio(fg,bg){
+  var l1=luminance(hexToRgb(fg)), l2=luminance(hexToRgb(bg));
+  var hi=Math.max(l1,l2), lo=Math.min(l1,l2);
+  return (hi+0.05)/(lo+0.05);
+}
+function wordsOf(s){
+  var t=s.trim();
+  return t?t.split(/\s+/):[];
+}
+function fitFont(el, base){
+  // Simple fit: shrink as text gets longer
+  var len=(el.textContent||"").length;
+  var size=base*scale;
+  if(len>28){size*=0.62;}else if(len>20){size*=0.74;}else if(len>14){size*=0.88;}
+  el.style.fontSize=size+"px";
+}
+function analyse(){
+  var text=$("thumbText").value;
+  var title=$("videoTitle").value;
+  var bg=$("bgColor").value;
+  var fg=$("textColor").value;
+  var words=wordsOf(text);
+  var ratio=contrastRatio(fg,bg);
+
+  $("textSmall").textContent=text||"YOUR TEXT";
+  $("textLarge").textContent=text||"YOUR TEXT";
+  $("titleSmall").textContent=title;
+  $("titleLarge").textContent=title;
+  [$("thumbSmall"),$("thumbLarge")].forEach(function(el){el.style.background=bg;el.style.color=fg;});
+  fitFont($("textSmall"),30);
+  fitFont($("textLarge"),72);
+
+  $("wordCount").textContent=words.length;
+  $("charCount").textContent=text.length;
+  $("wordHint").textContent=words.length<=4?"4 or fewer is best":words.length<=6?"A bit long":"Too many for a phone";
+  $("contrastOut").textContent=ratio.toFixed(2)+":1";
+  $("contrastHint").textContent=ratio>=7?"Excellent contrast":ratio>=4.5?"Good contrast":ratio>=3?"Weak for small text":"Too low — change colours";
+
+  var score=100, tips=[];
+  if(words.length===0){score=0;tips.push("Add thumbnail text.");}
+  if(words.length>4){score-=(words.length-4)*10;tips.push("Try 4 words or fewer — phone thumbnails are small.");}
+  if(words.length>=1&&words.length<=4){tips.push("Word count is in the strong range.");}
+  var longWords=words.filter(function(w){return w.replace(/[^A-Za-z0-9]/g,"").length>=9;});
+  if(longWords.length){score-=longWords.length*8;tips.push("Long word(s) can be hard to read small: "+longWords.join(", ")+".");}
+  if(text.length>30){score-=12;tips.push("Over 30 characters usually forces tiny text.");}
+  if(ratio<4.5){score-=25;tips.push("Increase contrast between text and background.");}
+  else if(ratio<7){score-=8;tips.push("Contrast is usable; higher is safer at phone size.");}
+  else{tips.push("Contrast is strong.");}
+  // Title overlap check
+  var titleWords={};
+  wordsOf(title.toLowerCase()).forEach(function(w){titleWords[w.replace(/[^a-z0-9]/g,"")]=true;});
+  var overlap=words.filter(function(w){return titleWords[w.toLowerCase().replace(/[^a-z0-9]/g,"")];}).length;
+  if(words.length&&overlap/words.length>0.7){score-=10;tips.push("Thumbnail text repeats most of the title — add new information instead.");}
+  if(safeOn){tips.push("Keep important words inside the dashed safe area and away from the bottom-right timestamp corner.");}
+  score=Math.max(0,Math.min(100,Math.round(score)));
+
+  $("scoreOut").textContent=score+" / 100";
+  $("scoreFill").style.width=score+"%";
+  $("scoreHint").textContent=score>=80?"Strong at phone size":score>=60?"Usable — one or two fixes would help":score>=40?"Hard to read small — shorten or raise contrast":"Not ready — rework the text";
+  $("tips").innerHTML=tips.map(function(t){return "<li>"+t.replace(/&/g,"&amp;").replace(/</g,"&lt;")+"</li>";}).join("");
+  return {text:text,title:title,words:words.length,chars:text.length,ratio:ratio,score:score,bg:bg,fg:fg};
+}
+var last=analyse();
+["thumbText","videoTitle","bgColor","textColor"].forEach(function(id){
+  $(id).addEventListener("input",function(){last=analyse();});
+});
+document.querySelectorAll(".preset").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    document.querySelectorAll(".preset").forEach(function(b){b.classList.remove("active");});
+    btn.classList.add("active");
+    scale=parseFloat(btn.getAttribute("data-scale"))||1;
+    last=analyse();
+  });
+});
+document.querySelectorAll(".swatch").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    $("bgColor").value=btn.getAttribute("data-bg");
+    $("textColor").value=btn.getAttribute("data-fg");
+    last=analyse();
+  });
+});
+$("safeBtn").addEventListener("click",function(){
+  safeOn=!safeOn;
+  document.querySelectorAll(".safe").forEach(function(el){el.classList.toggle("on",safeOn);});
+  $("safeBtn").textContent="Guide: "+(safeOn?"On":"Off");
+  $("safeBtn").setAttribute("aria-pressed",String(safeOn));
+  last=analyse();
+});
+$("themeBtn").addEventListener("click",function(){
+  var html=document.documentElement;
+  var dark=html.getAttribute("data-theme")==="dark";
+  html.setAttribute("data-theme",dark?"light":"dark");
+  $("themeBtn").textContent=dark?"Dark mode":"Light mode";
+});
+function copyText(txt){
+  if(navigator.clipboard&&navigator.clipboard.writeText){return navigator.clipboard.writeText(txt);}
+  return new Promise(function(resolve,reject){
+    var ta=document.createElement("textarea");
+    ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");resolve();}catch(e){reject(e);}
+    document.body.removeChild(ta);
+  });
+}
+$("copyBtn").addEventListener("click",function(){
+  last=analyse();
+  var summary=[
+    "Thumbnail Text Tester summary",
+    "Thumbnail text: "+last.text,
+    "Video title: "+last.title,
+    "Words: "+last.words+" | Characters: "+last.chars,
+    "Readability score: "+last.score+" / 100",
+    "Contrast: "+last.ratio.toFixed(2)+":1 (text "+last.fg+" on background "+last.bg+")",
+    "Checked at phone-thumbnail size (about 168px wide)."
+  ].join("\n");
+  copyText(summary).then(function(){
+    $("toast").textContent="Summary copied.";
+  }).catch(function(){
+    $("toast").textContent="Copy failed in this browser. Select the preview text manually.";
+  });
+});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poster Text Layout Preview</title>
+<meta name="description" content="Preview poster text layout and download a PNG at 1080x1920 or 1080x1080. Free, in your browser.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0b0b0f;--card:#17171d;--card2:#1e1e26;--text:#f5f5f7;--muted:#a1a1aa;--line:#2a2a33;--accent:#0a84ff;--radius:18px}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;padding:20px 16px 48px}
+.wrap{max-width:1020px;margin:0 auto}
+header{padding:28px 4px 20px}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+h1{font-size:clamp(28px,5vw,42px);letter-spacing:-.02em;line-height:1.1;margin:8px 0}
+.sub{color:var(--muted);max-width:640px}
+.grid{display:grid;grid-template-columns:1fr 420px;gap:16px;margin-top:20px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.card h2{font-size:17px;margin-bottom:4px}
+.hint{color:var(--muted);font-size:13px;margin-bottom:8px}
+label{display:block;font-size:13px;font-weight:600;margin:14px 0 6px}
+label .val{color:var(--muted);font-weight:400;float:right}
+input[type=text],textarea{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:11px 12px;font:inherit;font-size:15px}
+input[type=text]:focus,textarea:focus{outline:2px solid var(--accent);border-color:transparent}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.seg{display:flex;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:600;font-size:14px;padding:8px 6px;border-radius:999px;cursor:pointer}
+.seg button.on{background:var(--accent);color:#fff}
+.themes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.theme{border:2px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;text-align:left;font:inherit;color:#fff;min-height:64px}
+.theme small{display:block;opacity:.85;font-size:12px}
+.theme.on{border-color:var(--accent)}
+.t-navy{background:linear-gradient(160deg,#0a1f44,#123a7a)} .t-navy b{color:#f5c542}
+.t-black{background:linear-gradient(160deg,#111,#2b2113)} .t-black b{color:#ffb340}
+.t-purple{background:linear-gradient(160deg,#2a0a4a,#6d28d9)} .t-purple b{color:#f9a8d4}
+.t-white{background:linear-gradient(160deg,#ffffff,#e8eef7);color:#0a1f44} .t-white b{color:#0a3d91}
+button.primary{width:100%;margin-top:18px;background:var(--accent);color:#fff;border:0;border-radius:999px;padding:14px;font:inherit;font-weight:700;cursor:pointer}
+button.primary:active{transform:scale(.99)}
+.previewBox{display:flex;justify-content:center}
+canvas{max-width:100%;height:auto;border-radius:14px;border:1px solid var(--line);background:#111}
+.msg{font-size:13px;color:#64d2ff;margin-top:10px;min-height:20px;text-align:center}
+footer{color:var(--muted);font-size:13px;text-align:center;margin-top:28px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="eyebrow">Free design tool</div>
+<h1>Poster Text Layout Preview</h1>
+<p class="sub">Type your poster text, pick a theme and size, check the layout, then download a ready PNG. Text wraps automatically. Everything runs in your browser.</p>
+</header>
+
+<div class="grid">
+<section class="card" aria-label="Poster text and style">
+<h2>Poster text</h2>
+<p class="hint">Leave a field empty to hide that line.</p>
+<label for="headline">Headline</label>
+<textarea id="headline" rows="2" maxlength="120">Grand Opening Sale</textarea>
+<label for="subheadline">Subheadline</label>
+<textarea id="subheadline" rows="2" maxlength="160">Premium stitched suits, ready to wear. Limited stock this week.</textarea>
+<label for="price">Price / offer</label>
+<input type="text" id="price" maxlength="40" value="From Rs 2,499">
+<label for="cta">Call to action</label>
+<input type="text" id="cta" maxlength="50" value="Order on WhatsApp">
+<label for="business">Business name</label>
+<input type="text" id="business" maxlength="60" value="Blue Peak Store">
+
+<label>Colour theme</label>
+<div class="themes" id="themes">
+<button type="button" class="theme t-navy on" data-theme="navy"><b>Navy / Gold</b><small>Classic, premium</small></button>
+<button type="button" class="theme t-black" data-theme="black"><b>Black / Amber</b><small>Bold, high contrast</small></button>
+<button type="button" class="theme t-purple" data-theme="purple"><b>Purple / Pink</b><small>Bright, youthful</small></button>
+<button type="button" class="theme t-white" data-theme="white"><b>White / Navy</b><small>Clean, light</small></button>
+</div>
+
+<label>Size</label>
+<div class="seg" id="sizeSeg">
+<button type="button" class="on" data-size="story">9:16 Story / Reel<br><small>1080 x 1920</small></button>
+<button type="button" data-size="square">1:1 Post<br><small>1080 x 1080</small></button>
+</div>
+
+<label>Alignment</label>
+<div class="seg" id="alignSeg">
+<button type="button" data-align="left">Left</button>
+<button type="button" class="on" data-align="center">Centre</button>
+<button type="button" data-align="right">Right</button>
+</div>
+
+<label for="headSize">Headline size <span class="val" id="headSizeVal"></span></label>
+<input type="range" id="headSize" min="56" max="170" step="2" value="118">
+<label for="subSize">Subheadline size <span class="val" id="subSizeVal"></span></label>
+<input type="range" id="subSize" min="28" max="84" step="2" value="46">
+<label for="priceSize">Price size <span class="val" id="priceSizeVal"></span></label>
+<input type="range" id="priceSize" min="36" max="130" step="2" value="76">
+</section>
+
+<section class="card" aria-label="Preview">
+<h2>Preview</h2>
+<p class="hint" id="dimHint">Exports at 1080 x 1920 PNG.</p>
+<div class="previewBox"><canvas id="canvas" width="1080" height="1920" aria-label="Poster preview"></canvas></div>
+<button type="button" class="primary" id="download">Download PNG</button>
+<div class="msg" id="msg" role="status"></div>
+<p class="hint" style="text-align:center">Tip: if text feels crowded, shorten the headline or reduce its size.</p>
+</section>
+</div>
+<footer>Free tool. No sign-up, no watermark. Your text stays in this browser tab.</footer>
+</div>
+
+<script>
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var state={theme:"navy",size:"story",align:"center"};
+
+var THEMES={
+  navy:  {bg1:"#0a1f44",bg2:"#123a7a",head:"#ffffff",sub:"#c9d8f2",price:"#f5c542",ctaBg:"#f5c542",ctaText:"#0a1f44",biz:"#f5c542",rule:"#f5c542"},
+  black: {bg1:"#0d0d0d",bg2:"#2b2113",head:"#ffffff",sub:"#d6d0c4",price:"#ffb340",ctaBg:"#ffb340",ctaText:"#1a1206",biz:"#ffb340",rule:"#ffb340"},
+  purple:{bg1:"#2a0a4a",bg2:"#6d28d9",head:"#ffffff",sub:"#e9d5ff",price:"#f9a8d4",ctaBg:"#ec4899",ctaText:"#ffffff",biz:"#f9a8d4",rule:"#f9a8d4"},
+  white: {bg1:"#ffffff",bg2:"#e8eef7",head:"#0a1f44",sub:"#3d4f6d",price:"#0a3d91",ctaBg:"#0a3d91",ctaText:"#ffffff",biz:"#0a3d91",rule:"#0a3d91"}
+};
+var FONT='-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif';
+
+/* Word-wrap: returns array of lines that fit maxWidth at the current ctx font.
+   Long single words are broken by character so nothing overflows. */
+function wrapText(ctx,text,maxWidth){
+  var lines=[];
+  String(text||"").split(/\n/).forEach(function(paragraph){
+    var words=paragraph.trim().split(/\s+/).filter(Boolean);
+    if(!words.length)return;
+    var line="";
+    words.forEach(function(word){
+      while(ctx.measureText(word).width>maxWidth&&word.length>1){
+        var cut=word.length-1;
+        while(cut>1&&ctx.measureText(word.slice(0,cut)).width>maxWidth)cut--;
+        if(line){lines.push(line);line="";}
+        lines.push(word.slice(0,cut));
+        word=word.slice(cut);
+      }
+      var test=line?line+" "+word:word;
+      if(ctx.measureText(test).width<=maxWidth){line=test;}
+      else{if(line)lines.push(line);line=word;}
+    });
+    if(line)lines.push(line);
+  });
+  return lines;
+}
+function roundRect(ctx,x,y,w,h,r){
+  r=Math.min(r,w/2,h/2);
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+}
+
+function draw(){
+  var canvas=$("canvas"),ctx=canvas.getContext("2d");
+  var W=state.size==="story"?1080:1080;
+  var H=state.size==="story"?1920:1080;
+  if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H;}
+  canvas.style.width=(state.size==="story"?"min(100%,340px)":"min(100%,420px)");
+  var t=THEMES[state.theme];
+  var pad=88, maxW=W-pad*2;
+  var align=state.align;
+  var xFor=function(){return align==="left"?pad:(align==="right"?W-pad:W/2);};
+
+  /* background */
+  var grad=ctx.createLinearGradient(0,0,W*0.35,H);
+  grad.addColorStop(0,t.bg1);grad.addColorStop(1,t.bg2);
+  ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+  /* soft accent circle, clipped to canvas */
+  ctx.save();ctx.globalAlpha=0.14;ctx.fillStyle=t.rule;
+  ctx.beginPath();ctx.arc(W*0.88,H*0.08,W*0.42,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(W*0.05,H*0.96,W*0.30,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+  /* inner border */
+  ctx.strokeStyle=t.rule;ctx.globalAlpha=0.55;ctx.lineWidth=3;
+  roundRect(ctx,36,36,W-72,H-72,36);ctx.stroke();ctx.globalAlpha=1;
+
+  ctx.textAlign=align;ctx.textBaseline="top";
+
+  var headSize=Number($("headSize").value),subSize=Number($("subSize").value),priceSize=Number($("priceSize").value);
+  $("headSizeVal").textContent=headSize+" px";
+  $("subSizeVal").textContent=subSize+" px";
+  $("priceSizeVal").textContent=priceSize+" px";
+
+  /* measure blocks first so the group can be vertically centred */
+  ctx.font="800 "+headSize+"px "+FONT;
+  var headLines=wrapText(ctx,$("headline").value,maxW);
+  ctx.font="400 "+subSize+"px "+FONT;
+  var subLines=wrapText(ctx,$("subheadline").value,maxW);
+  ctx.font="800 "+priceSize+"px "+FONT;
+  var priceLines=wrapText(ctx,$("price").value,maxW);
+  var cta=$("cta").value.trim(),biz=$("business").value.trim();
+
+  var headLH=headSize*1.08,subLH=subSize*1.32,priceLH=priceSize*1.1;
+  var gap1=headLines.length&&subLines.length?36:0;
+  var gap2=(headLines.length||subLines.length)&&priceLines.length?52:0;
+  var ctaH=cta?96:0, gap3=cta&&(priceLines.length||headLines.length)?56:0;
+  var bizH=biz?44:0;
+  var totalH=headLines.length*headLH+gap1+subLines.length*subLH+gap2+priceLines.length*priceLH+gap3+ctaH;
+  /* keep business name pinned near the bottom, content centred above it */
+  var usableBottom=H-120-bizH;
+  var y=Math.max(110,(usableBottom-totalH)/2+40);
+
+  ctx.fillStyle=t.head;ctx.font="800 "+headSize+"px "+FONT;
+  headLines.forEach(function(line){ctx.fillText(line,xFor(),y);y+=headLH;});
+  y+=gap1;
+  if(subLines.length){
+    /* small rule above subheadline */
+    ctx.fillStyle=t.rule;
+    var ruleW=110,ruleX=align==="left"?pad:(align==="right"?W-pad-ruleW:(W-ruleW)/2);
+    roundRect(ctx,ruleX,y-20,ruleW,7,4);ctx.fill();
+    ctx.fillStyle=t.sub;ctx.font="400 "+subSize+"px "+FONT;
+    subLines.forEach(function(line){ctx.fillText(line,xFor(),y+8);y+=subLH;});
+    y+=8;
+  }
+  y+=gap2;
+  ctx.fillStyle=t.price;ctx.font="800 "+priceSize+"px "+FONT;
+  priceLines.forEach(function(line){ctx.fillText(line,xFor(),y);y+=priceLH;});
+  y+=gap3;
+  if(cta){
+    ctx.font="700 44px "+FONT;
+    var ctaW=Math.min(maxW,ctx.measureText(cta).width+96);
+    var ctaX=align==="left"?pad:(align==="right"?W-pad-ctaW:(W-ctaW)/2);
+    ctx.fillStyle=t.ctaBg;roundRect(ctx,ctaX,y,ctaW,ctaH,48);ctx.fill();
+    ctx.fillStyle=t.ctaText;ctx.textAlign="center";ctx.textBaseline="middle";
+    /* shrink CTA text if a long label would overflow the pill */
+    var ctaFont=44;
+    while(ctaFont>24&&ctx.measureText(cta).width>ctaW-56){ctaFont-=2;ctx.font="700 "+ctaFont+"px "+FONT;}
+    ctx.fillText(cta,ctaX+ctaW/2,y+ctaH/2+2);
+    ctx.textAlign=align;ctx.textBaseline="top";
+  }
+  if(biz){
+    ctx.fillStyle=t.biz;ctx.font="700 40px "+FONT;
+    ctx.textAlign="center";
+    var bizLines=wrapText(ctx,biz.toUpperCase(),maxW);
+    ctx.fillText(bizLines[0]||"",W/2,H-118);
+    ctx.textAlign=align;
+  }
+  $("dimHint").textContent="Exports at "+W+" x "+H+" PNG.";
+  return {W:W,H:H};
+}
+
+function segWire(id,key,attr){
+  $(id).querySelectorAll("button").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      $(id).querySelectorAll("button").forEach(function(b){b.classList.remove("on");});
+      btn.classList.add("on");state[key]=btn.getAttribute(attr);draw();
+    });
+  });
+}
+segWire("sizeSeg","size","data-size");
+segWire("alignSeg","align","data-align");
+$("themes").querySelectorAll(".theme").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    $("themes").querySelectorAll(".theme").forEach(function(b){b.classList.remove("on");});
+    btn.classList.add("on");state.theme=btn.getAttribute("data-theme");draw();
+  });
+});
+["headline","subheadline","price","cta","business","headSize","subSize","priceSize"].forEach(function(id){
+  $(id).addEventListener("input",draw);
+});
+
+$("download").addEventListener("click",function(){
+  var d=draw();
+  var canvas=$("canvas");
+  function save(url){
+    var a=document.createElement("a");
+    var name=($("business").value.trim()||"poster").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"poster";
+    a.href=url;a.download=name+"-poster-"+d.W+"x"+d.H+".png";
+    document.body.appendChild(a);a.click();a.remove();
+    $("msg").textContent="Downloaded "+d.W+" x "+d.H+" PNG.";
+  }
+  if(canvas.toBlob){
+    canvas.toBlob(function(blob){
+      if(!blob){save(canvas.toDataURL("image/png"));return;}
+      var url=URL.createObjectURL(blob);save(url);
+      setTimeout(function(){URL.revokeObjectURL(url);},3000);
+    },"image/png");
+  }else{save(canvas.toDataURL("image/png"));}
+});
+
+draw();
+</script>
+</body>
+</html>

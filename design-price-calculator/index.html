@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design Price Calculator — Ibrahim Promo Studio</title>
+<meta name="description" content="Free design price calculator for thumbnails, posters, AI short videos and social post packs. See PKR and USD totals with an itemised breakdown.">
+<style>
+:root{--bg:#f5f5f7;--surface:#fff;--surface2:#f0f0f3;--text:#1d1d1f;--muted:#6e6e73;--border:#d9d9de;--accent:#0066cc;--accent-text:#fff;--shadow:0 8px 30px rgba(0,0,0,.08);--radius:18px}
+html[data-theme="dark"]{--bg:#0b0b0f;--surface:#17171c;--surface2:#202028;--text:#f5f5f7;--muted:#a1a1a6;--border:#2c2c34;--accent:#2997ff;--accent-text:#fff;--shadow:0 8px 30px rgba(0,0,0,.35)}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:28px 18px 56px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:22px}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.08;letter-spacing:-.02em;margin:0 0 8px}
+.sub{color:var(--muted);max-width:640px;margin:0}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0}
+.grid{display:grid;grid-template-columns:1.05fr .95fr;gap:16px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+label{display:block;font-weight:600;font-size:14px;margin:16px 0 6px}
+label:first-child{margin-top:0}
+select,input[type=number]{width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface2);color:var(--text);font:inherit}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:inherit;border:1px solid var(--border);background:var(--surface2);color:var(--text);padding:10px 16px;border-radius:999px;cursor:pointer}
+button:hover{opacity:.9}
+button.primary{background:var(--accent);color:var(--accent-text);border-color:var(--accent);font-weight:600}
+.small{font-size:13px;color:var(--muted)}
+.toggle{display:flex;justify-content:space-between;align-items:center;gap:14px;background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:14px;margin-top:12px}
+.toggle input{width:22px;height:22px;flex:none}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:10px 6px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+th:last-child,td:last-child{text-align:right;white-space:nowrap}
+.total{font-size:clamp(26px,4vw,36px);font-weight:800;letter-spacing:-.02em;line-height:1.15;margin:6px 0}
+.total-usd{font-size:20px;font-weight:700;color:var(--muted)}
+textarea{width:100%;min-height:190px;padding:14px;border:1px solid var(--border);border-radius:14px;background:var(--surface2);color:var(--text);font:inherit;font-size:14px}
+.toast{margin-top:10px;color:var(--accent);font-weight:600;min-height:1.4em}
+footer{color:var(--muted);font-size:13px;margin-top:26px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div>
+<h1>Design Price Calculator</h1>
+<p class="sub">Estimate a design order in seconds. Choose a service, quantity and options, then copy a ready WhatsApp quote for Ibrahim Promo Studio. Free, works offline. Nothing is uploaded.</p>
+</div>
+<button id="themeBtn" type="button" aria-label="Toggle dark mode">Light mode</button>
+</header>
+
+<div class="grid">
+<section class="card">
+<label for="service">Service</label>
+<select id="service">
+<option value="thumbnail">YouTube thumbnail — Rs 4,200 / $15 each</option>
+<option value="poster">Poster — Rs 4,200 / $15 each</option>
+<option value="video">AI short video — Rs 7,000 / $25 each</option>
+<option value="social">Social post pack (per design) — Rs 2,800 / $10 each</option>
+</select>
+
+<label for="qty">Quantity</label>
+<input id="qty" type="number" min="1" max="200" step="1" value="1">
+<p class="small">Quantity discount: 10% off at 5 or more, 20% off at 10 or more. Discount applies to the service subtotal.</p>
+
+<label for="revisions">Revisions per design</label>
+<input id="revisions" type="number" min="0" max="20" step="1" value="2">
+<p class="small">First 2 revisions included. Extra revisions: Rs 700 / $3 each, per design.</p>
+
+<div class="toggle">
+<div><strong>Rush delivery</strong><div class="small">Priority turnaround. Adds 50% to the discounted service subtotal.</div></div>
+<input id="rush" type="checkbox" aria-label="Rush delivery">
+</div>
+
+<div class="toggle">
+<div><strong>Source files</strong><div class="small">Editable source files included in the quote request. Final availability depends on the design type — confirm on WhatsApp.</div></div>
+<input id="sourceFiles" type="checkbox" aria-label="Source files">
+</div>
+
+<label for="rate">Exchange rate (PKR per $1)</label>
+<input id="rate" type="number" min="1" step="1" value="280">
+<p class="small">Note: Rs 280 = $1 approx. This rate is editable; USD totals are calculated from the PKR total at the rate you set, so the two totals always match.</p>
+</section>
+
+<section class="card">
+<h2 style="margin-top:0">Your estimate</h2>
+<table aria-label="Price breakdown">
+<thead><tr><th>Item</th><th>PKR</th></tr></thead>
+<tbody id="breakdown"></tbody>
+</table>
+<p class="small" style="margin-top:16px">Estimated total</p>
+<div class="total" id="totalPkr">Rs 0</div>
+<div class="total-usd" id="totalUsd">$0</div>
+<p class="small">This is an estimate from the listed base prices. Final price is confirmed on WhatsApp after seeing your brief. No payment is taken on this page.</p>
+
+<label for="quote">WhatsApp quote text</label>
+<textarea id="quote" readonly></textarea>
+<div class="row" style="margin-top:14px">
+<button type="button" class="primary" id="copyBtn">Copy WhatsApp quote</button>
+<a id="waLink" href="https://wa.me/923485581969" target="_blank" rel="noopener"><button type="button">Open WhatsApp</button></a>
+</div>
+<p class="small">Ibrahim Promo Studio — WhatsApp 03485581969. The WhatsApp button opens a chat; you paste the copied quote there yourself.</p>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</section>
+</div>
+
+<section class="card">
+<h2 style="margin-top:0">Base prices</h2>
+<table>
+<tr><th>Service</th><th>Base price each</th></tr>
+<tr><td>YouTube thumbnail</td><td>Rs 4,200 / $15</td></tr>
+<tr><td>Poster</td><td>Rs 4,200 / $15</td></tr>
+<tr><td>AI short video</td><td>Rs 7,000 / $25</td></tr>
+<tr><td>Social post pack (per design)</td><td>Rs 2,800 / $10</td></tr>
+<tr><td>Extra revision (beyond 2 included, per design)</td><td>Rs 700 / $3</td></tr>
+</table>
+<p class="small">USD base prices above are guide prices at about Rs 280 = $1. The calculator converts the final PKR total at your editable rate.</p>
+</section>
+
+<footer>Design Price Calculator by Ibrahim Promo Studio. Runs locally in your browser; no data is sent anywhere.</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var SERVICES={
+  thumbnail:{name:"YouTube thumbnail",pkr:4200,usd:15},
+  poster:{name:"Poster",pkr:4200,usd:15},
+  video:{name:"AI short video",pkr:7000,usd:25},
+  social:{name:"Social post pack (per design)",pkr:2800,usd:10}
+};
+var EXTRA_REVISION_PKR=700;
+
+function fmtPkr(n){return "Rs "+Math.round(n).toLocaleString("en-US");}
+function fmtUsd(n){
+  var rounded=Math.round(n*100)/100;
+  return "$"+(rounded%1===0?rounded.toLocaleString("en-US"):rounded.toFixed(2));
+}
+function clampInt(v,min,max,fallback){
+  var n=parseInt(v,10);
+  if(isNaN(n)){return fallback;}
+  return Math.max(min,Math.min(max,n));
+}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+
+function calculate(){
+  var svc=SERVICES[$("service").value]||SERVICES.thumbnail;
+  var qty=clampInt($("qty").value,1,200,1);
+  var revisions=clampInt($("revisions").value,0,20,2);
+  var rush=$("rush").checked;
+  var source=$("sourceFiles").checked;
+  var rate=parseFloat($("rate").value);
+  if(!rate||rate<1){rate=280;}
+
+  var subtotal=svc.pkr*qty;
+  var discountPct=qty>=10?20:(qty>=5?10:0);
+  var discount=subtotal*discountPct/100;
+  var afterDiscount=subtotal-discount;
+  var rushFee=rush?afterDiscount*0.5:0;
+  var extraRevisions=Math.max(0,revisions-2);
+  var revisionFee=extraRevisions*EXTRA_REVISION_PKR*qty;
+  var total=afterDiscount+rushFee+revisionFee;
+  var totalUsd=total/rate;
+
+  var rows=[];
+  rows.push([esc(svc.name)+" x "+qty+" @ "+fmtPkr(svc.pkr),fmtPkr(subtotal)]);
+  if(discountPct>0){rows.push(["Quantity discount ("+discountPct+"%)","- "+fmtPkr(discount)]);}
+  if(rush){rows.push(["Rush delivery (+50%)",fmtPkr(rushFee)]);}
+  if(extraRevisions>0){rows.push(["Extra revisions: "+extraRevisions+" x "+qty+" design(s) @ "+fmtPkr(EXTRA_REVISION_PKR),fmtPkr(revisionFee)]);}
+  else{rows.push(["Revisions ("+revisions+" per design, first 2 included)","Included"]);}
+  rows.push(["Source files",source?"Requested — confirm on WhatsApp":"Not requested"]);
+  rows.push(["<strong>Total</strong>","<strong>"+fmtPkr(total)+" ("+fmtUsd(totalUsd)+")</strong>"]);
+
+  $("breakdown").innerHTML=rows.map(function(r){return "<tr><td>"+r[0]+"</td><td>"+r[1]+"</td></tr>";}).join("");
+  $("totalPkr").textContent=fmtPkr(total);
+  $("totalUsd").textContent=fmtUsd(totalUsd)+" approx at Rs "+rate+" = $1";
+
+  var lines=[
+    "Assalam-o-Alaikum Ibrahim Promo Studio,",
+    "I used your Design Price Calculator and would like a quote:",
+    "",
+    "Service: "+svc.name,
+    "Quantity: "+qty,
+    "Base price: "+fmtPkr(svc.pkr)+" / $"+svc.usd+" each",
+    "Subtotal: "+fmtPkr(subtotal)
+  ];
+  if(discountPct>0){lines.push("Quantity discount ("+discountPct+"%): - "+fmtPkr(discount));}
+  lines.push("Revisions per design: "+revisions+" (first 2 included"+(extraRevisions>0?", extra revisions "+fmtPkr(revisionFee):"")+")");
+  lines.push("Rush delivery: "+(rush?"Yes (+50% = "+fmtPkr(rushFee)+")":"No"));
+  lines.push("Source files: "+(source?"Yes, please confirm availability":"No"));
+  lines.push("");
+  lines.push("Estimated total: "+fmtPkr(total)+" / "+fmtUsd(totalUsd)+" approx (Rs "+rate+" = $1)");
+  lines.push("Please confirm the final price and delivery time. Thank you.");
+  lines.push("");
+  lines.push("Ibrahim Promo Studio — WhatsApp 03485581969");
+  $("quote").value=lines.join("\n");
+
+  return {total:total,totalUsd:totalUsd};
+}
+calculate();
+["service","qty","revisions","rush","sourceFiles","rate"].forEach(function(id){
+  $(id).addEventListener("input",calculate);
+  $(id).addEventListener("change",calculate);
+});
+$("themeBtn").addEventListener("click",function(){
+  var html=document.documentElement;
+  var dark=html.getAttribute("data-theme")==="dark";
+  html.setAttribute("data-theme",dark?"light":"dark");
+  $("themeBtn").textContent=dark?"Dark mode":"Light mode";
+});
+function copyText(txt){
+  if(navigator.clipboard&&navigator.clipboard.writeText){return navigator.clipboard.writeText(txt);}
+  return new Promise(function(resolve,reject){
+    var ta=document.createElement("textarea");
+    ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");resolve();}catch(e){reject(e);}
+    document.body.removeChild(ta);
+  });
+}
+$("copyBtn").addEventListener("click",function(){
+  calculate();
+  copyText($("quote").value).then(function(){
+    $("toast").textContent="Quote copied. Paste it in WhatsApp to 03485581969.";
+  }).catch(function(){
+    $("quote").select();
+    $("toast").textContent="Copy failed in this browser. The quote text is selected — copy it manually.";
+  });
+});
+})();
+</script>
+</body>
+</html>
